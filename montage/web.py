@@ -20,7 +20,7 @@ from uuid import uuid4
 
 from .core import Runner, probe
 from .naming import RULES
-from .planner import make_plan
+from .planner import make_plan, parse_instruction
 from .runtime import ROOT, asset, binary
 from .service import SETTINGS, run_batch
 from .store import Store, identity
@@ -38,7 +38,8 @@ FORMATS = 'mov,matroska,webm,avi,mp3,wav,aac,flac,ogg'
 STATIC = {'/': ROOT/'web'/'index.html', '/app.js': ROOT/'web'/'app.js',
           '/style.css': ROOT/'web'/'style.css', '/logo.png': asset('ui/logo.png')}
 STATIC.update({f'/icons/{name}.svg': asset(f'ui/tabler/{name}.svg') for name in
-               ('video', 'plus', 'player-play', 'history', 'arrows-shuffle')})
+               ('video', 'music', 'plus', 'folder', 'player-play', 'history', 'arrows-shuffle',
+                'layout-grid', 'adjustments-horizontal', 'moon', 'sun')})
 
 
 class UploadProbe(Runner):
@@ -78,6 +79,7 @@ class Workbench:
         self.exports = self.folder/'exports'
         self.gate = threading.RLock()
         self.upload_slot = threading.BoundedSemaphore(2)
+        self.thumbnail_gate = threading.Lock()
         self.active = None
         self.activity = {}
         self.plans = OrderedDict()
@@ -101,7 +103,28 @@ class Workbench:
     @staticmethod
     def public(item):
         return {k: v for k, v in item.items() if k != 'path'} | {
-            'url': f"/media/{item['role']}/{item['id']}"}
+            'url': f"/media/{item['role']}/{item['id']}",
+            'thumb': f"/thumbnail/{item['role']}/{item['id']}" if item['role'] != 'music' else ''}
+
+    def thumbnail(self, item):
+        folder = self.folder/'thumbnails'
+        folder.mkdir(exist_ok=True)
+        target = folder/(item['id']+'.jpg')
+        if not target.is_file():
+            with self.thumbnail_gate:
+                if not target.is_file():
+                    tmp = target.with_suffix('.partial.jpg')
+                    try:
+                        Runner().ffmpeg(['-protocol_whitelist','file','-ss',str(min(.8,item['duration']*.1)),
+                                         '-i',item['path'],'-map','0:V:0','-vf',
+                                         'scale=352:232:force_original_aspect_ratio=decrease',
+                                         '-frames:v','1','-threads','1',tmp])
+                        tmp.replace(target)
+                    except (RuntimeError, OSError) as exc:
+                        raise RequestError('缩略图不可用。', 404) from exc
+                    finally:
+                        tmp.unlink(missing_ok=True)
+        return target
 
     def upload(self, role, name, stream, length):
         name = Path(name.replace(chr(92), '/')).name
@@ -151,7 +174,7 @@ class Workbench:
             self.plans.clear()
         return {'ok': True}
 
-    def plan(self, data):
+    def plan(self, data, capacity_only=False):
         def option(name, choices, default):
             value = data.get(name, default)
             if value not in choices:
@@ -163,7 +186,7 @@ class Workbench:
             raise RequestError('请填写项目名称（1～80 字），用于区分去重历史。')
         game = game.strip()
         count = data.get('count')
-        if type(count) is not int or not 1 <= count <= MAX_BATCH:
+        if not capacity_only and count != 'max' and (type(count) is not int or not 1 <= count <= MAX_BATCH):
             raise RequestError(f'成片数量须为 1～{MAX_BATCH} 的整数。')
         a, b = data.get('a'), data.get('b')
         if not all(isinstance(seq, list) and seq and len(seq) <= 1000 and
@@ -173,54 +196,85 @@ class Workbench:
         if len(a)*len(b) > MAX_PAIRS:
             raise RequestError('候选配对超过 25 万组，请减少勾选的素材。')
         music = data.get('music', '')
-        if not isinstance(music, str):
+        b_music = data.get('b_music', music)
+        if not isinstance(music, str) or not isinstance(b_music, str):
             raise RequestError('音乐选择无效。')
         volume = data.get('volume', 30)
-        if type(volume) is not int or not 0 <= volume <= 100:
+        b_volume = data.get('b_volume', volume)
+        if any(type(v) is not int or not 0 <= v <= 100 for v in (volume,b_volume)):
             raise RequestError('音乐音量须为 0～100。')
+        def number(key, default, lo, hi, kinds):
+            value = data.get(key, default)
+            if type(value) not in kinds or not lo <= value <= hi:
+                raise RequestError('数值设置无效：'+key)
+            return value
+
+        fixed = data.get('fixed', {})
+        if not isinstance(fixed, dict) or any(k not in a or type(v) is not int or not 0 <= v <= MAX_BATCH
+                                             for k,v in fixed.items()):
+            raise RequestError('指定次数包含无效素材或数量。')
+        seed = number('seed', 42, 0, 2147483647, (int,))
         settings = SETTINGS | dict(
-            output=str(self.exports), resolution=option('resolution', ('720x1280','1280x720','1080x1920'), '720x1280'),
-            transition=option('transition', ('cut','fade','dissolve','slideleft'), 'cut'),
-            audio_transition='crossfade', naming_rule=option('naming', tuple(x[1] for x in RULES), 'b_a'),
+            output=str(self.exports), resolution=option('resolution', ('720x1280','1280x720','1080x1920','360x640'), '720x1280'),
+            fps=option('fps', (24,25,30,60), 30), fit=option('fit', ('pad','crop'), 'pad'),
+            transition=option('transition', ('cut','fade','dissolve','wipeleft','slideleft'), 'cut'),
+            transition_duration=number('transition_duration', .5, .1, 3, (int,float)),
+            audio_transition=option('audio_transition', ('cut','crossfade'), 'cut'),
+            encoder=option('encoder', ('cpu','nvidia'), 'cpu'), performance=option('performance', ('background','full'), 'background'),
+            crf=number('crf', 20, 16, 28, (int,)), naming_rule=option('naming', tuple(x[1] for x in RULES), 'b_a'),
             a_sound=option('a_sound', ('original','mute'), 'original'),
             b_sound=option('b_sound', ('original','mute'), 'original'),
-            a_music_volume=volume/100, b_music_volume=volume/100)
+            a_music_volume=volume/100, b_music_volume=b_volume/100)
+        if type(settings['fps']) is not int:
+            raise RequestError('帧率设置无效。')
         mode = option('mode', ('random','balanced'), 'random')
         with self.gate, self.store() as store:
             catalog = self.catalog(store)
             try:
                 picks_a = {x: catalog['a', x] for x in a}
                 picks_b = {x: catalog['b', x] for x in b}
-                track = catalog['music', music] if music else None
+                tracks = {key:catalog['music',key] for key in (music,b_music) if key}
             except KeyError as exc:
                 raise RequestError('选中的素材已移出素材库，请刷新后重选。', 409) from exc
             excluded = store.excluded(game)
             capacity = available_count(a, b, excluded)
-            pairs = make_plan(a, b, count, mode, excluded=excluded, seed=uuid4().int)
+            if capacity_only:
+                return dict(capacity=capacity)
+            if count == 'max':
+                count = min(capacity, MAX_BATCH)
+            if not count:
+                raise RequestError('扣除历史和任务占用后，没有可用配对。')
+            pairs = make_plan(a, b, count, mode, fixed=fixed, excluded=excluded, seed=seed)
             items = picks_a | picks_b
             per_job = {}
-            if track:
-                if music in items:
+            if tracks:
+                if items.keys() & tracks.keys():
                     raise RequestError('背景音乐和某条视频是同一个文件，请选择独立音频。')
-                items[music] = track
-                per_job = dict(dependency_ids=[music], media_ids={'a_music':music,'b_music':music})
+                items.update(tracks)
+                per_job = dict(dependency_ids=list(tracks), media_ids={
+                    f'{side}_music':key for side,key in (('a',music),('b',b_music)) if key})
             token = uuid4().hex
             self.plans[token] = (time.monotonic(), game, items, pairs, settings, per_job)
             if len(self.plans) > 12:
                 self.plans.popitem(last=False)
         return dict(token=token, capacity=capacity, excluded=len(a)*len(b)-capacity,
-                    pairs=[dict(a=picks_a[x]['name'], b=picks_b[y]['name']) for x, y in pairs])
+                    pairs=[dict(a=picks_a[x]['name'], b=picks_b[y]['name'],
+                                a_music=tracks[music]['name'] if music else '',
+                                b_music=tracks[b_music]['name'] if b_music else '', transition=settings['transition'])
+                           for x, y in pairs])
 
-    def start(self, token):
+    def start(self, token, immediate=True):
         with self.gate, self.store() as store:
-            self.require_idle()
+            if immediate:
+                self.require_idle()
             plan = self.plans.get(token) if isinstance(token, str) else None
             if plan is None or time.monotonic()-plan[0] > 3600:
                 raise RequestError('计划已失效，请重新生成。', 409)
             _, game, assets, pairs, settings, extra = plan
             bid = store.create(game, assets, pairs, settings, [settings | extra for _ in pairs], 'Web 批量混剪')
             del self.plans[token]
-            self.launch(bid, False)
+            if immediate:
+                self.launch(bid, False)
             return dict(id=bid)
 
     def require_idle(self):
@@ -262,12 +316,13 @@ class Workbench:
                 self.active[1].set()
             else:
                 self.require_idle()
-                if not any(j['status'] in ('pending','running','failed') for j in store.jobs(bid)):
+                eligible = ('pending','running') if action == 'continue' else ('pending','running','failed')
+                if not any(j['status'] in eligible for j in store.jobs(bid)):
                     raise RequestError('没有可继续的任务。', 409)
                 if action == 'abandon':
                     store.abandon(bid)
                 else:
-                    self.launch(bid, True)
+                    self.launch(bid, action == 'resume')
         return dict(ok=True)
 
     def batches(self, store):
@@ -397,6 +452,11 @@ class Handler(BaseHTTPRequestHandler):
                 if path == '/api/state':
                     return self.json(dict(assets=[self.app.public(x) for x in self.app.catalog(store).values()],
                                           batches=self.app.batches(store)))
+                if path == '/api/history':
+                    rows = store.db.execute('SELECT game,a,b,completed,output,batch,number FROM history '
+                                            'ORDER BY completed DESC LIMIT 1000')
+                    return self.json([dict(game=g,a=a,b=b,completed=t,name=Path(o).name,url=f'/output/{bid}/{n}')
+                                      for g,a,b,t,o,bid,n in rows])
                 match = re.fullmatch(r'/api/batches/([0-9a-f]{32})', path)
                 if match:
                     return self.json(self.app.detail(store, match[1]))
@@ -407,6 +467,11 @@ class Handler(BaseHTTPRequestHandler):
                         media = Path(item['path']).resolve()
                         if media.is_relative_to(self.app.media):
                             return self.file(media, (AUDIO_TYPES | VIDEO_TYPES)[media.suffix[1:]])
+                match = re.fullmatch(r'/thumbnail/(a|b)/([0-9a-f]{64})', path)
+                if match:
+                    row = store.db.execute('SELECT info FROM web_media WHERE role=? AND id=?',match.groups()).fetchone()
+                    if row:
+                        return self.file(self.app.thumbnail(json.loads(row[0])), 'image/jpeg')
                 match = re.fullmatch(r'/output/([0-9a-f]{32})/([0-9]{1,3})', path)
                 if match:
                     row = store.db.execute("SELECT output FROM jobs WHERE batch=? AND number=? AND status='complete'",
@@ -426,12 +491,19 @@ class Handler(BaseHTTPRequestHandler):
             data = self.payload()
             if path == '/api/plan':
                 return self.json(self.app.plan(data))
+            if path == '/api/capacity':
+                return self.json(self.app.plan(data, capacity_only=True))
+            if path == '/api/parse':
+                instruction, size = data.get('text'), data.get('size')
+                if not isinstance(instruction,str) or len(instruction) > 2000 or type(size) is not int or not 0 <= size <= 1000:
+                    raise RequestError('规则文字或素材数量不合法。')
+                return self.json(parse_instruction(instruction,size))
             if path == '/api/export':
-                return self.json(self.app.start(data.get('token')), 201)
+                return self.json(self.app.start(data.get('token'),data.get('immediate') is not False), 201)
             match = re.fullmatch(r'/api/remove/(a|b|music)/([0-9a-f]{64})', path)
             if match:
                 return self.json(self.app.remove(*match.groups()))
-            match = re.fullmatch(r'/api/batches/([0-9a-f]{32})/(pause|resume|abandon)', path)
+            match = re.fullmatch(r'/api/batches/([0-9a-f]{32})/(pause|resume|continue|abandon)', path)
             if match:
                 return self.json(self.app.action(*match.groups()))
         raise RequestError('找不到这个地址。', 404)

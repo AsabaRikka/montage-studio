@@ -1,94 +1,139 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>混剪工坊 · Web 工作台</title>
-  <link rel="icon" href="/logo.png">
-  <link rel="stylesheet" href="/style.css">
-  <script src="/app.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>混剪工坊</title>
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
 </head>
 <body>
-<header class="topbar">
-  <div class="brand"><img src="/logo.png" alt="" width="35" height="35"><span>混剪工坊</span><span class="divider"></span><span class="edition">Web 工作台</span></div>
-  <span class="local"><i></i> 本机运行</span>
-</header>
-<main>
-  <section class="intro" aria-labelledby="title">
-    <div><h1 id="title">批量混剪</h1><p>选好前贴和主视频，生成组合后一次导出。</p></div>
-    <nav aria-label="页面导航"><a href="#library">素材库</a><a href="#jobs">导出记录 ↓</a></nav>
-  </section>
-  <p id="notice" role="status" class="notice" hidden></p>
-  <div class="workspace">
-    <section class="panel library" id="library" aria-labelledby="library-title">
-      <header class="panel-head"><div class="section-id">01</div><div><h2 id="library-title">素材库</h2><p id="selection-summary">前贴 0 · 主视频 0</p></div></header>
-      <div class="roles" role="group" aria-label="素材分类">
-        <button type="button" data-role="a" aria-pressed="true">前贴 <span>0</span></button>
-        <button type="button" data-role="b" aria-pressed="false">主视频 <span>0</span></button>
-        <button type="button" data-role="music" aria-pressed="false">音乐 <span>0</span></button>
-      </div>
-      <div class="library-tools">
-        <button id="import" type="button" class="secondary"><span class="icon plus"></span><span>导入前贴</span></button>
-        <button id="select-all" type="button" class="link">全选</button>
-        <input id="files" type="file" multiple hidden>
-      </div>
-      <div id="drop-zone" class="library-body">
-        <div id="assets"></div>
-        <div id="asset-empty" class="empty"><span class="icon video"></span><strong>还没有前贴</strong><p>把文件拖到这里，也可以点上方导入。</p></div>
-      </div>
-      <div id="upload-state" class="upload-state" hidden><p id="upload-label"></p><progress id="upload-progress" max="100" value="0"></progress></div>
-    </section>
-    <section class="panel monitor" aria-labelledby="monitor-title">
-      <header class="panel-head"><div class="section-id">02</div><div><h2 id="monitor-title">播放预览</h2><p>查看原素材或已导出的成片</p></div></header>
-      <div class="screen">
-        <div class="placeholder" id="placeholder"><div class="viewfinder"><span class="icon play"></span></div><span>等待预览</span><small>在素材库或导出记录中点「预览」</small></div>
-        <video id="video" controls playsinline preload="metadata" hidden></video>
-        <audio id="audio" controls preload="metadata" hidden></audio>
-      </div>
-      <div class="monitor-caption"><span id="media-type" class="tag">待选素材</span><strong id="media-name">未选择素材</strong><a hidden id="media-download" download>下载 MP4</a></div>
-    </section>
-    <section class="panel settings" aria-labelledby="settings-title">
-      <header class="panel-head"><div class="section-id">03</div><div><h2 id="settings-title">组合设置</h2><p>按项目排除已导出或占用的配对</p></div></header>
-      <form id="settings">
-        <label>项目名称<input name="game" maxlength="80" value="默认项目" required></label>
-        <div class="field-grid">
-          <label>成片数量<input name="count" type="number" min="1" max="500" value="1" required></label>
-          <label>分配方式<select name="mode"><option value="random">随机配对</option><option value="balanced">严格均匀</option></select></label>
-          <label>成片尺寸<select name="resolution"><option value="720x1280">720p · 竖屏</option><option value="1280x720">720p · 横屏</option><option value="1080x1920">1080p · 竖屏</option></select></label>
-          <label>转场<select name="transition"><option value="cut">硬切</option><option value="fade">淡入淡出</option><option value="dissolve">溶解</option><option value="slideleft">向左滑动</option></select></label>
-        </div>
-        <label>背景音乐<select name="music"><option value="">不添加音乐</option></select></label>
-        <details class="advanced"><summary>声音与命名</summary>
-          <div class="field-grid">
-            <label>前贴原声<select name="a_sound"><option value="original">保留</option><option value="mute">静音</option></select></label>
-            <label>主视频原声<select name="b_sound"><option value="original">保留</option><option value="mute">静音</option></select></label>
-          </div>
-          <label>背景音乐音量（%）<input name="volume" type="number" min="0" max="100" value="30"></label>
-          <label>成片命名<select name="naming"><option value="b_a">主视频_前贴</option><option value="a_date_b">前贴日期_主视频</option></select></label>
-        </details>
-        <button type="submit" class="primary" id="make-plan"><span class="icon shuffle"></span>生成组合</button>
-      </form>
-    </section>
+<aside class="sidebar">
+  <div class="brand"><img src="/logo.png" alt="" width="38" height="38"><strong>混剪工坊</strong></div>
+  <p class="caption">本机视频批量制作</p>
+  <nav aria-label="工作区">
+    <button type="button" data-page="materials" aria-current="page"><span class="icon grid"></span>素材</button>
+    <button type="button" data-page="sound"><span class="icon sliders"></span>画面与声音</button>
+    <button type="button" data-page="plan"><span class="icon shuffle"></span>组合计划</button>
+    <button type="button" data-page="queue"><span class="icon play"></span>导出队列</button>
+    <button type="button" data-page="history"><span class="icon history"></span>本机历史</button>
+  </nav>
+  <div class="side-bottom">
+    <button class="quiet" id="theme" type="button"><span class="icon theme"></span><span>切换深色</span></button>
+    <button class="quiet" id="help" type="button">使用说明</button>
+    <p class="muted">离线处理，素材不上传</p>
   </div>
-  <section class="panel plan-panel" id="plan-section" aria-labelledby="plan-title" hidden>
-    <header class="panel-head"><div class="section-id">04</div><div><h2 id="plan-title">组合预览</h2><p id="plan-summary"></p></div><button type="button" id="export" class="primary">开始导出</button></header>
-    <ol class="records" id="pairs"></ol>
-  </section>
-  <section class="panel jobs-panel" id="jobs" aria-labelledby="jobs-title">
-    <header class="panel-head"><span class="icon history"></span><div><h2 id="jobs-title">导出记录</h2><p>查看进度、继续未完成任务，或下载成片</p></div><button type="button" id="refresh" class="secondary">刷新</button></header>
-    <div class="jobs-empty" id="jobs-empty">还没有导出记录</div>
-    <div class="job-workspace" id="job-workspace" hidden>
-      <label>选择批次<select id="batches"></select></label>
-      <div id="batch-progress" class="batch-progress">
-        <div class="batch-line"><strong id="batch-status"></strong><small id="batch-count"></small></div>
-        <progress id="batch-bar" value="0" max="1"></progress>
-        <p id="batch-message" class="batch-message"></p>
+</aside>
+<main class="content">
+  <header class="page-head"><h1 id="title">素材</h1><p id="description">导入前贴、主视频与音乐，勾选后批量管理。</p></header>
+  <p id="notice" role="status" hidden></p>
+  <form id="settings" hidden></form>
+  <section id="materials-page" class="page materials">
+    <div class="row game-bar">
+      <label for="game">游戏 / 历史分组</label><input id="game" form="settings" name="game" value="默认游戏" required maxlength="80">
+      <label class="push check"><input type="checkbox" id="recursive" checked>包含子文件夹</label>
+    </div>
+    <div class="roles" role="group" aria-label="素材分类">
+      <button type="button" data-role="a" aria-pressed="true">A 前贴 (<span>0</span>)</button>
+      <button type="button" data-role="b" aria-pressed="false">B 主视频 (<span>0</span>)</button>
+      <button type="button" data-role="music" aria-pressed="false">音乐库 (<span>0</span>)</button>
+      <button type="button" data-role="cloud" aria-pressed="false">云端前贴</button>
+    </div>
+    <div class="material-body" id="local-materials">
+      <div class="row"><p id="selection-summary" class="muted">0 条素材 · 已选 0 条</p>
+        <button id="import" type="button" class="primary push"><span class="icon plus"></span>添加文件</button>
+        <button id="import-folder" type="button"><span class="icon folder"></span>添加文件夹</button>
+        <input id="files" type="file" multiple hidden><input id="folder-files" type="file" webkitdirectory multiple hidden>
       </div>
-      <div class="batch-actions"><button type="button" id="pause" class="secondary" hidden>暂停导出</button><button type="button" id="resume" class="primary" hidden>继续 / 重试</button><button type="button" id="abandon" class="link" hidden>放弃未完成项</button></div>
-      <ol class="records" id="job-list"></ol>
+      <div id="drop-zone" class="gallery">
+        <div id="assets"></div>
+        <div id="asset-empty" class="empty"><span class="icon video"></span><strong>添加你的 AI 前贴</strong><p>点击上方添加文件，或将素材拖入窗口</p></div>
+      </div>
+      <div id="upload-state" hidden><p id="upload-label"></p><progress id="upload-progress" max="100" value="0"></progress></div>
+      <div class="row"><button class="quiet" id="select-all" type="button">全选</button><button class="quiet" id="clear-selection" type="button">取消选择</button>
+        <button class="push" id="remove-selected" type="button">移除选中</button><button id="play-selected" type="button">播放原片</button></div>
+      <div class="row" id="intro-actions">
+        <button id="intro-count" type="button">设置选中前贴 / 指定使用次数</button>
+        <button type="button" data-desktop="字幕编辑与识别请在桌面版使用。">编辑 / 识别字幕（单条）</button>
+      </div>
+    </div>
+    <div id="cloud-materials" class="gallery empty" hidden><span class="icon folder"></span><strong>云端前贴</strong><p>飞书素材库同步请在桌面版使用。</p></div>
+    <div class="quick">
+      <div class="row"><select aria-label="一键拼接数量方式" id="quick-mode"><option value="max">最大可用数量</option><option value="count">指定数量</option></select>
+        <input class="quantity" id="quick-count" aria-label="指定数量" type="number" value="500" min="1" max="500" disabled>
+        <button class="primary" type="button" id="quick-export">一键拼接并导出</button>
+        <button class="push" type="button" id="defaults">保存位置 / 默认设置</button></div>
+      <div class="row"><p id="quick-summary">已选 A 0 条 × B 0 条</p><button class="push" type="button" data-go="sound">画面与声音 →</button></div>
     </div>
   </section>
+  <section id="sound-page" class="page padded" hidden>
+    <div class="settings-grid">
+      <fieldset><legend>画面与导出</legend>
+        <label>尺寸<select form="settings" name="resolution"><option value="720x1280">竖屏 720 × 1280</option><option value="1080x1920">竖屏 1080 × 1920</option><option value="1280x720">横屏 1280 × 720</option><option value="360x640">测试 360 × 640</option></select></label>
+        <label>帧率<select form="settings" name="fps"><option>30</option><option>25</option><option>24</option><option>60</option></select></label>
+        <label>画面适配<select form="settings" name="fit"><option value="pad">完整显示，边缘留黑</option><option value="crop">填满画面，裁切边缘</option></select></label>
+        <label>转场<select form="settings" name="transition"><option value="cut">硬切（推荐，最快）</option><option value="fade">淡入淡出</option><option value="dissolve">溶解</option><option value="wipeleft">向左擦除</option><option value="slideleft">向左滑动</option></select></label>
+        <label>转场秒数<input form="settings" name="transition_duration" type="number" value="0.5" min="0.1" max="3" step="0.01"></label>
+        <label>声音连接<select form="settings" name="audio_transition"><option value="cut">连接处直接切换</option><option value="crossfade">声音交叉渐变</option></select></label>
+        <label>编码<select form="settings" name="encoder"><option value="cpu">CPU 兼容编码</option><option value="nvidia">NVIDIA 优先，失败自动 CPU</option></select></label>
+        <label>性能<select form="settings" name="performance"><option value="background">后台模式 · 顺序导出</option><option value="full">全速模式 · 增加 CPU 线程</option></select></label>
+        <label>质量值（越低越清晰）<input form="settings" name="crf" type="number" value="20" min="16" max="28"></label>
+        <label>输出文件夹<input readonly value="data-web/workbench/exports"></label>
+        <label>成片命名<select form="settings" name="naming"><option value="b_a">B名称_A描述（默认）</option><option value="a_date_b">A描述日期_B名称</option></select></label>
+        <p class="muted">非硬切转场会重叠两段视频，成片会缩短相应时长；可能遮住连接处口播。</p>
+      </fieldset>
+      <fieldset><legend>前贴字幕</legend><p class="muted">自动识别、字幕校正和烧录请在桌面版使用。</p></fieldset>
+      <fieldset><legend>前贴声音</legend>
+        <label>原声<select form="settings" name="a_sound"><option value="original">保留原声</option><option value="mute">静音</option></select></label>
+        <label>背景音乐<select form="settings" name="music"><option value="">不添加音乐</option></select></label>
+        <label>音乐音量（%）<input form="settings" name="volume" type="number" min="0" max="100" value="30"></label>
+      </fieldset>
+      <fieldset><legend>主视频声音</legend>
+        <label>原声<select form="settings" name="b_sound"><option value="original">保留原声</option><option value="mute">静音</option></select></label>
+        <label>背景音乐<select form="settings" name="b_music"><option value="">不添加音乐</option></select></label>
+        <label>音乐音量（%）<input form="settings" name="b_volume" type="number" min="0" max="100" value="30"></label>
+      </fieldset>
+    </div>
+    <button class="primary" type="button" data-go="plan">下一步：生成组合计划</button>
+  </section>
+  <section id="plan-page" class="page padded table-page" hidden>
+    <div class="row"><input id="instruction" class="grow" placeholder="例如：生成10条，均匀分配，前贴01用2次，不重复" aria-label="规则文字"><button id="parse" class="primary" type="button">理解规则</button></div>
+    <p class="muted">使用离线规则解析，也可直接设置数量和分配方式。</p>
+    <div class="row">
+      <label for="count">输出数量</label><input id="count" form="settings" class="quantity" name="count" type="number" min="1" max="500" value="1" required>
+      <select form="settings" name="mode" aria-label="分配方式"><option value="balanced">严格均匀（指定次数之外均匀）</option><option value="random">随机分配</option></select>
+      <label for="seed">随机种子</label><input id="seed" form="settings" class="quantity" name="seed" type="number" min="0" max="2147483647" value="42">
+      <button class="primary" type="submit" form="settings" id="make-plan">生成 / 重新生成计划</button>
+    </div>
+    <p id="plan-summary" aria-live="polite">计划尚未生成。</p>
+    <div class="table-shell"><table><thead><tr><th>序号</th><th>前贴</th><th>主视频</th><th>前贴音乐</th><th>主视频音乐</th><th>转场</th></tr></thead><tbody id="pairs"></tbody></table></div>
+    <div class="row"><button type="button" id="save-plan" disabled>保存计划 CSV</button><button class="primary push" type="button" id="export" disabled>固定计划并创建导出任务</button></div>
+  </section>
+  <section id="queue-page" class="page padded table-page" hidden>
+    <div class="row"><select class="grow" id="batches" aria-label="导出任务"><option value="">尚未选择导出任务</option></select><button type="button" id="refresh">刷新</button></div>
+    <div class="row"><p id="batch-status">尚未选择导出任务</p><small id="batch-count"></small></div>
+    <progress id="batch-bar" value="0" max="1" aria-label="总进度"></progress><progress id="current-bar" value="0" max="100" aria-label="当前成片进度"></progress>
+    <div class="table-shell"><table><thead><tr><th>序号</th><th>前贴</th><th>主视频</th><th>状态</th><th>输出文件</th><th>错误</th></tr></thead><tbody id="job-list"></tbody></table></div>
+    <div class="row"><button type="button" id="resume" class="primary">开始 / 继续待处理</button><button type="button" id="retry">重试失败 + 继续</button><button type="button" id="pause">暂停当前处理</button></div>
+    <div class="row"><button type="button" id="abandon">放弃未完成任务</button></div>
+    <pre id="batch-message" class="batch-log"></pre>
+  </section>
+  <section id="history-page" class="page padded table-page" hidden>
+    <p id="history-summary" aria-live="polite">历史记录</p>
+    <div class="table-shell"><table><thead><tr><th>游戏</th><th>前贴身份</th><th>主视频身份</th><th>完成时间</th><th>输出位置</th></tr></thead><tbody id="history-list"></tbody></table></div>
+    <div class="row"><button type="button" id="refresh-history">刷新历史</button><button type="button" id="save-history">导出历史 CSV</button></div>
+    <p class="muted">历史仅在本机保存，成功成片才记入历史。双击记录可预览成片。</p>
+  </section>
+  <footer>所有视频均在本机处理。</footer>
 </main>
-<footer><span>混剪工坊</span><span>素材、任务和成片保存在本机 Web 数据目录。</span></footer>
+<dialog id="player-dialog"><div class="dialog-head"><strong id="media-name">播放原片</strong><button type="button" data-close="player-dialog">关闭</button></div>
+  <video id="video" controls playsinline preload="metadata" hidden></video><audio id="audio" controls preload="metadata" hidden></audio>
+  <p id="player-error" role="status" hidden>浏览器无法播放这个文件，可尝试导出为 MP4 后播放。</p><a id="media-download" download hidden>下载 MP4</a>
+</dialog>
+<dialog id="info-dialog"><div class="dialog-head"><strong id="info-title"></strong><button type="button" data-close="info-dialog">关闭</button></div><p id="info-text"></p>
+  <div id="fixed-controls" hidden><label>每条前贴的使用次数<input id="fixed-count" type="number" min="0" max="500" value="1"></label>
+    <div class="row"><button type="button" id="clear-fixed">恢复自动分配</button><button class="primary" type="button" id="apply-fixed">应用</button></div></div>
+</dialog>
 </body>
 </html>

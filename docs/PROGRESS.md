@@ -2,6 +2,8 @@
 
 ## Web 工作台（2026-11-30，合成素材验证通过）
 
+Web 布局已按 Qt 桌面版调整为五页工作区，使用相同 Logo、图标、浅深色及素材网格，保留一键拼接和单独开始的队列流程。桌面版截图与 Web 对照证据位于 `test_results/web_desktop_alignment/`。
+
 本机 Web 版支持 A/B/音乐分库、勾选、预览，随机或均匀配对、历史去重，提交组合、批量导出、暂停继续、重试、播放和下载。Chrome 实际导出的 720p 竖屏 MP4 已播放、定位到 1.7 秒并下载；FFmpeg 完整解码通过。另核对淡入淡出、暂停/恢复、重复导入、跨站请求拒绝和 206/416 范围请求。证据：`test_results/web_smoke/workbench.png`、`test_results/web_smoke/verification.json`。第二台电脑、真实素材和浏览器兼容性矩阵未验证。
 
 ## 1.0.11 命名小补丁（2026-10-14）
