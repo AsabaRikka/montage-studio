@@ -6,6 +6,7 @@ assets/models/
 assets/fonts/
 assets/licenses/
 data/
+data-web/
 build/
 dist/
 release/

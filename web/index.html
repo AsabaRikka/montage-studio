@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>混剪工坊 · Web 工作台</title>
+  <link rel="icon" href="/logo.png">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><img src="/logo.png" alt="" width="35" height="35"><span>混剪工坊</span><span class="divider"></span><span class="edition">Web 工作台</span></div>
+  <span class="local"><i></i> 本机运行</span>
+</header>
+<main>
+  <section class="intro" aria-labelledby="title">
+    <div><h1 id="title">批量混剪</h1><p>选好前贴和主视频，生成组合后一次导出。</p></div>
+    <nav aria-label="页面导航"><a href="#library">素材库</a><a href="#jobs">导出记录 ↓</a></nav>
+  </section>
+  <p id="notice" role="status" class="notice" hidden></p>
+  <div class="workspace">
+    <section class="panel library" id="library" aria-labelledby="library-title">
+      <header class="panel-head"><div class="section-id">01</div><div><h2 id="library-title">素材库</h2><p id="selection-summary">前贴 0 · 主视频 0</p></div></header>
+      <div class="roles" role="group" aria-label="素材分类">
+        <button type="button" data-role="a" aria-pressed="true">前贴 <span>0</span></button>
+        <button type="button" data-role="b" aria-pressed="false">主视频 <span>0</span></button>
+        <button type="button" data-role="music" aria-pressed="false">音乐 <span>0</span></button>
+      </div>
+      <div class="library-tools">
+        <button id="import" type="button" class="secondary"><span class="icon plus"></span><span>导入前贴</span></button>
+        <button id="select-all" type="button" class="link">全选</button>
+        <input id="files" type="file" multiple hidden>
+      </div>
+      <div id="drop-zone" class="library-body">
+        <div id="assets"></div>
+        <div id="asset-empty" class="empty"><span class="icon video"></span><strong>还没有前贴</strong><p>把文件拖到这里，也可以点上方导入。</p></div>
+      </div>
+      <div id="upload-state" class="upload-state" hidden><p id="upload-label"></p><progress id="upload-progress" max="100" value="0"></progress></div>
+    </section>
+    <section class="panel monitor" aria-labelledby="monitor-title">
+      <header class="panel-head"><div class="section-id">02</div><div><h2 id="monitor-title">播放预览</h2><p>查看原素材或已导出的成片</p></div></header>
+      <div class="screen">
+        <div class="placeholder" id="placeholder"><div class="viewfinder"><span class="icon play"></span></div><span>等待预览</span><small>在素材库或导出记录中点「预览」</small></div>
+        <video id="video" controls playsinline preload="metadata" hidden></video>
+        <audio id="audio" controls preload="metadata" hidden></audio>
+      </div>
+      <div class="monitor-caption"><span id="media-type" class="tag">待选素材</span><strong id="media-name">未选择素材</strong><a hidden id="media-download" download>下载 MP4</a></div>
+    </section>
+    <section class="panel settings" aria-labelledby="settings-title">
+      <header class="panel-head"><div class="section-id">03</div><div><h2 id="settings-title">组合设置</h2><p>按项目排除已导出或占用的配对</p></div></header>
+      <form id="settings">
+        <label>项目名称<input name="game" maxlength="80" value="默认项目" required></label>
+        <div class="field-grid">
+          <label>成片数量<input name="count" type="number" min="1" max="500" value="1" required></label>
+          <label>分配方式<select name="mode"><option value="random">随机配对</option><option value="balanced">严格均匀</option></select></label>
+          <label>成片尺寸<select name="resolution"><option value="720x1280">720p · 竖屏</option><option value="1280x720">720p · 横屏</option><option value="1080x1920">1080p · 竖屏</option></select></label>
+          <label>转场<select name="transition"><option value="cut">硬切</option><option value="fade">淡入淡出</option><option value="dissolve">溶解</option><option value="slideleft">向左滑动</option></select></label>
+        </div>
+        <label>背景音乐<select name="music"><option value="">不添加音乐</option></select></label>
+        <details class="advanced"><summary>声音与命名</summary>
+          <div class="field-grid">
+            <label>前贴原声<select name="a_sound"><option value="original">保留</option><option value="mute">静音</option></select></label>
+            <label>主视频原声<select name="b_sound"><option value="original">保留</option><option value="mute">静音</option></select></label>
+          </div>
+          <label>背景音乐音量（%）<input name="volume" type="number" min="0" max="100" value="30"></label>
+          <label>成片命名<select name="naming"><option value="b_a">主视频_前贴</option><option value="a_date_b">前贴日期_主视频</option></select></label>
+        </details>
+        <button type="submit" class="primary" id="make-plan"><span class="icon shuffle"></span>生成组合</button>
+      </form>
+    </section>
+  </div>
+  <section class="panel plan-panel" id="plan-section" aria-labelledby="plan-title" hidden>
+    <header class="panel-head"><div class="section-id">04</div><div><h2 id="plan-title">组合预览</h2><p id="plan-summary"></p></div><button type="button" id="export" class="primary">开始导出</button></header>
+    <ol class="records" id="pairs"></ol>
+  </section>
+  <section class="panel jobs-panel" id="jobs" aria-labelledby="jobs-title">
+    <header class="panel-head"><span class="icon history"></span><div><h2 id="jobs-title">导出记录</h2><p>查看进度、继续未完成任务，或下载成片</p></div><button type="button" id="refresh" class="secondary">刷新</button></header>
+    <div class="jobs-empty" id="jobs-empty">还没有导出记录</div>
+    <div class="job-workspace" id="job-workspace" hidden>
+      <label>选择批次<select id="batches"></select></label>
+      <div id="batch-progress" class="batch-progress">
+        <div class="batch-line"><strong id="batch-status"></strong><small id="batch-count"></small></div>
+        <progress id="batch-bar" value="0" max="1"></progress>
+        <p id="batch-message" class="batch-message"></p>
+      </div>
+      <div class="batch-actions"><button type="button" id="pause" class="secondary" hidden>暂停导出</button><button type="button" id="resume" class="primary" hidden>继续 / 重试</button><button type="button" id="abandon" class="link" hidden>放弃未完成项</button></div>
+      <ol class="records" id="job-list"></ol>
+    </div>
+  </section>
+</main>
+<footer><span>混剪工坊</span><span>素材、任务和成片保存在本机 Web 数据目录。</span></footer>
+</body>
+</html>
