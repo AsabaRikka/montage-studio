@@ -58,7 +58,7 @@ def verify(folder):
             assert replacement and output.is_file()
             window.store.abandon(replacement);window.refresh_history()
             return dict(double_click_preview=True,deleted=1,pair_released=True,output_preserved=True,recreated=True)
-        check('历史双击预览_删除释放配对',history_preview_and_delete)
+        check('历史双击预览_删除保留成片',history_preview_and_delete)
         def thumbnails():
             keys={x['id'] for role in ('a','b') for x in window.assets[role]}
             wait(lambda:keys <= window.thumbnail_icons.keys())

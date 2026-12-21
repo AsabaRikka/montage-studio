@@ -361,7 +361,7 @@ class MainWindow(QMainWindow):
         self.load_session();self.refresh_assets();self.refresh_batches();self.update_navigation(0);self.set_theme(self.dark,save=False)
     def update_navigation(self,index):
         titles=['素材','画面与声音','组合计划','导出队列','本机历史']
-        descriptions=['导入前贴、主视频与音乐，勾选后批量管理。','设置整批画面、声音与字幕，前贴可单独覆盖。','先检查配对与使用次数，再固定任务导出。','已完成成片保留，暂停后可继续。','配对历史只保存在本机，换音乐不算新配对。']
+        descriptions=['导入前贴、主视频与音乐，勾选后批量管理。','设置整批画面、声音与字幕，前贴可单独覆盖。','先检查配对与使用次数，再固定任务导出。','已完成成片保留，暂停后可继续。','每次成功导出都单独记录，历史不限制再次组合。']
         self.page_title.setText(titles[index]);self.page_description.setText(descriptions[index])
         for n,b in enumerate(self.nav_buttons):b.setChecked(n==index)
         if index==4:self.refresh_cache_size()
@@ -440,7 +440,7 @@ class MainWindow(QMainWindow):
         naming.currentIndexChanged.connect(lambda:self.naming_rule.setCurrentIndex(naming.currentIndex()))
         layout.addWidget(QLabel('成片命名规则（一键拼接和组合计划共用）'));layout.addWidget(naming)
         naming_note=QLabel('日期为点击创建拼接任务当天，格式为10.14。\nA素材右键可改自定义名称，供第三种规则使用；未自定义时使用描述。\n同名成片自动加 _2、_3，避免互相覆盖。');naming_note.setWordWrap(True);layout.addWidget(naming_note)
-        note=QLabel('默认：竖屏720p · 硬切 · A/B保留原声 · 随机不重复。\n换音乐、字幕或指定次数请使用“画面与声音”和“组合计划”。');note.setWordWrap(True);layout.addWidget(note)
+        note=QLabel('默认：竖屏720p · 硬切 · A/B保留原声 · 同批次随机不重复。\n换音乐、字幕或指定次数请使用“画面与声音”和“组合计划”。');note.setWordWrap(True);layout.addWidget(note)
         close=QDialogButtonBox(QDialogButtonBox.StandardButton.Close);close.rejected.connect(dialog.reject);layout.addWidget(close);dialog.exec()
         self.save_session()
     def intro_name_menu(self,pos):
@@ -515,7 +515,7 @@ class MainWindow(QMainWindow):
         row=QHBoxLayout();row.addWidget(button('刷新历史',self.refresh_history));self.delete_history_button=button('删除选中记录',self.delete_selected_history);row.addWidget(self.delete_history_button);row.addWidget(button('备份任务与历史',self.backup));row.addWidget(button('恢复备份',self.restore));row.addStretch();l.addLayout(row)
         self.cache_size_label=QLabel('点击刷新查看缓存大小');self.cache_size_label.setWordWrap(True);l.addWidget(self.cache_size_label)
         row=QHBoxLayout();row.addWidget(button('导出历史 CSV',self.export_history));row.addWidget(button('刷新缓存大小',self.refresh_cache_size));self.cache_button=button('清理处理缓存',self.clear_cache);row.addWidget(self.cache_button);row.addStretch();l.addLayout(row)
-        note=QLabel('历史仅在本机保存，成功成片才记入历史。双击记录可预览成片；删除历史记录会释放该配对，输出文件和源视频保留。完整备份包含任务与配方，不包含源视频。');note.setWordWrap(True);note.setProperty('muted',True);l.addWidget(note)
+        note=QLabel('历史仅在本机保存，成功成片才记入历史。双击记录可预览成片；删除只影响所选记录，输出文件和源视频保留。完整备份包含任务与配方，不包含源视频。');note.setWordWrap(True);note.setProperty('muted',True);l.addWidget(note)
         self.history_table.cellDoubleClicked.connect(self.preview_history)
         self.history_table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.history_table.setToolTip('双击任意列预览成片；Ctrl / Shift 可选择多条记录。')
@@ -586,7 +586,7 @@ class MainWindow(QMainWindow):
         if not hasattr(self,'quick_summary') or not hasattr(self,'output'):return
         a,b=self.quick_ids('a'),self.quick_ids('b');n=available_count(a,b,self.store.excluded(self.game.text().strip()))
         self.quick_quantity.setEnabled(self.quick_mode.currentData()=='count')
-        self.quick_summary.setText(f'已选 A {len(a)} 条 × B {len(b)} 条 · 扣除历史及任务占用后最多 {n} 条'+('（单任务上限100000，请使用指定数量分批）' if n>MAX_BATCH else ''))
+        self.quick_summary.setText(f'已选 A {len(a)} 条 × B {len(b)} 条 · 扣除未完成任务占用后最多 {n} 条'+('（单任务上限100000，请使用指定数量分批）' if n>MAX_BATCH else ''))
         self.quick_output.setText('保存到：'+self.output.text())
     def quick_export(self):
         if self.busy():self.notify_error('正在处理，请先暂停或等待完成。');return
@@ -596,7 +596,7 @@ class MainWindow(QMainWindow):
             if not game:raise ValueError('请填写游戏 / 历史分组。')
             if not self.output.text().strip():raise ValueError('请选择保存位置。')
             n=available_count(a,b,self.store.excluded(game))
-            if not n:raise ValueError('选中的配对已被历史或其他任务使用，没有剩余配对。')
+            if not n:raise ValueError('选中的配对已被未完成任务使用，没有剩余配对。')
             count=n if self.quick_mode.currentData()=='max' else self.quick_quantity.value()
             if count>MAX_BATCH:raise ValueError('单任务最多100000条，请选择指定数量分批导出。')
             pairs=make_plan(a,b,count,'random',excluded=self.store.excluded(game))
@@ -777,7 +777,7 @@ class MainWindow(QMainWindow):
         pairs=self.plan if pairs is None else pairs
         if not pairs:raise ValueError('请先生成组合计划。')
         if len(set(pairs))!=len(pairs):raise ValueError('修改后出现重复配对。')
-        if set(pairs)&self.store.excluded(self.plan_game):raise ValueError('配对已被历史或另一任务使用，请重新生成。')
+        if set(pairs)&self.store.excluded(self.plan_game):raise ValueError('配对已被未完成任务使用，请重新生成。')
         ac,bc=Counter(a for a,b in pairs),Counter(b for a,b in pairs)
         if any(ac[a]!=n for a,n in self.plan_fixed.items()):raise ValueError('修改后不满足已指定的前贴使用次数。')
         if self.plan_mode=='balanced':
@@ -866,10 +866,10 @@ class MainWindow(QMainWindow):
         if QMessageBox.question(self,'放弃未完成任务','完成文件与历史保留，未完成配对释放。放弃后此任务不能继续。')==QMessageBox.StandardButton.Yes:
             self.store.abandon(self.bid);self.load_batch();self.refresh_batches()
     def refresh_history(self):
-        rows=self.store.history();self.history_summary.setText(f'本机成功配对 {len(rows)} 条 · 数据目录：{data_dir()}');self.history_table.setRowCount(len(rows))
-        for n,(game,a,b,completed,output) in enumerate(rows):
+        rows=self.store.history_entries();self.history_summary.setText(f'本机成功导出 {len(rows)} 条 · 数据目录：{data_dir()}');self.history_table.setRowCount(len(rows))
+        for n,(game,a,b,completed,output,batch,number) in enumerate(rows):
             cells(self.history_table,n,[game,a[:12],b[:12],time.strftime('%Y-%m-%d %H:%M',time.localtime(completed)),output])
-            self.history_table.item(n,0).setData(Qt.ItemDataRole.UserRole,(game,a,b,output))
+            self.history_table.item(n,0).setData(Qt.ItemDataRole.UserRole,(game,a,b,output,batch,number))
     def preview_history(self,row,column=0):
         item=self.history_table.item(row,0)
         record=item.data(Qt.ItemDataRole.UserRole) if item else None
@@ -890,14 +890,14 @@ class MainWindow(QMainWindow):
         for row in rows:
             item=self.history_table.item(row,0)
             record=item.data(Qt.ItemDataRole.UserRole) if item else None
-            if record:records.append(record[:3])
+            if record:records.append(tuple(record[4:]))
         if not records:return
-        if QMessageBox.question(self,'删除历史记录',f'确定删除选中的 {len(records)} 条历史记录吗？\n只删除本机历史索引，不删除输出文件和源素材；删除后配对可以重新生成。')!=QMessageBox.StandardButton.Yes:
+        if QMessageBox.question(self,'删除历史记录',f'确定删除选中的 {len(records)} 条历史记录吗？\n只删除本机历史索引，不删除输出文件和源素材，不影响再次组合。')!=QMessageBox.StandardButton.Yes:
             return
         try:
-            deleted=self.store.delete_histories(records)
+            deleted=self.store.delete_entries(records)
             self.refresh_history()
-            self.footer.setText(f'已删除 {deleted} 条历史记录；输出文件和源素材保留。请重新生成计划并创建新任务。')
+            self.footer.setText(f'已删除 {deleted} 条历史记录；输出文件和源素材保留。')
         except Exception as exc:self.notify_error(exc)
     def backup(self):
         if self.busy():return
@@ -932,7 +932,7 @@ class MainWindow(QMainWindow):
         self.cache_size_label.setText('可清理处理缓存：'+human_size(sizes['processing'])+' · 云端素材（保留）：'+human_size(sizes['cloud'])+' · 缩略图（保留）：'+human_size(sizes['thumbnails']))
     def help(self):
         d=QDialog(self);d.setWindowTitle('快速使用');d.resize(680,560);l=QVBoxLayout(d);text=QPlainTextEdit();text.setReadOnly(True)
-        text.setPlainText('① 导入前贴、主视频和音乐，填写游戏名称。相同内容自动去重。\n\n② 选择声音和字幕。默认保留原声；加新音乐会和原声音混合。想换掉旧音乐，选择“尝试去旧音乐”，先试听效果。主视频默认保留原声音。前贴可单独指定音乐、次数和校正字幕。\n\n③ 输入“生成1000条，均匀分配，前贴01用200次”，或直接填数量、规则。点击生成计划，再预览。20×500最多10000个配对；历史及未完成任务会占用配对。\n\n④ 固定计划创建任务，再点开始。计划和设置会保存在本机。暂停立即中断当前条，完成文件保留；重启可载入任务继续，失败可重试。素材移动后用“重定位”找回原文件。放弃释放未完成配对。\n\n⑤ 整个软件文件夹可复制给同事，不需要装Python。每台电脑历史独立。升级前备份data文件夹或数据库。源视频不包含在历史备份里。\n\n硬切最快，通常更能完整保留连接处口播。淡入淡出等转场会重叠并缩短成片。字幕与音乐分离的质量请在真实素材上检查。后台模式降低进程优先级并顺序导出，仍可能占用显卡和硬盘。\n\n在线AI接口是可选项；不配置也能使用。它只解析规则文字，不理解视频内容。密钥仅当前会话有效。')
+        text.setPlainText('① 导入前贴、主视频和音乐，填写游戏名称。相同内容自动去重。\n\n② 选择声音和字幕。默认保留原声；加新音乐会和原声音混合。想换掉旧音乐，选择“尝试去旧音乐”，先试听效果。主视频默认保留原声音。前贴可单独指定音乐、次数和校正字幕。\n\n③ 输入“生成1000条，均匀分配，前贴01用200次”，或直接填数量、规则。点击生成计划，再预览。20×500最多10000个配对；仅未完成任务占用配对，导出成功后可再次组合。\n\n④ 固定计划创建任务，再点开始。计划和设置会保存在本机。暂停立即中断当前条，完成文件保留；重启可载入任务继续，失败可重试。素材移动后用“重定位”找回原文件。放弃释放未完成配对。\n\n⑤ 整个软件文件夹可复制给同事，不需要装Python。每台电脑历史独立。升级前备份data文件夹或数据库。源视频不包含在历史备份里。\n\n硬切最快，通常更能完整保留连接处口播。淡入淡出等转场会重叠并缩短成片。字幕与音乐分离的质量请在真实素材上检查。后台模式降低进程优先级并顺序导出，仍可能占用显卡和硬盘。\n\n在线AI接口是可选项；不配置也能使用。它只解析规则文字，不理解视频内容。密钥仅当前会话有效。')
         l.addWidget(text);l.addWidget(button('知道了',d.accept,True));d.exec()
     def dragEnterEvent(self,event):
         if event.mimeData().hasUrls():event.acceptProposedAction()

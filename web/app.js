@@ -6,7 +6,7 @@ const pages={
   sound:['画面与声音','设置整批画面、声音与字幕，前贴可单独覆盖。'],
   plan:['组合计划','先检查配对与使用次数，再固定任务导出。'],
   queue:['导出队列','已完成成片保留，暂停后可继续。'],
-  history:['本机历史','配对历史只保存在本机，换音乐不算新配对。']
+  history:['本机历史','每次成功导出都单独记录，历史不限制再次组合。']
 };
 const titles={a:'添加你的 AI 前贴',b:'添加你的主视频',music:'添加你的背景音乐'};
 const extensions={a:'.mp4,.mov,.m4v,.mkv,.webm,.avi',music:'.mp3,.wav,.m4a,.aac,.flac,.ogg'};
@@ -57,8 +57,8 @@ function info(title,text,fixed=false) {
   $('info-title').textContent=title;$('info-text').textContent=text;$('fixed-controls').hidden=!fixed;
   $('info-dialog').showModal();
 }
-$('help').onclick=()=>info('快速使用','① 导入前贴、主视频和音乐，填写游戏名称。\n② 设置画面、声音和转场。\n③ 检查组合计划，再固定计划创建任务。\n④ 在导出队列开始、暂停或继续，成片可播放、下载。\n⑤ 本机历史用于排除重复配对。');
-$('defaults').onclick=()=>info('一键拼接 · 保存位置与默认设置','成片保存到 data-web/workbench/exports。\n默认：竖屏 720p · 硬切 · 保留 A/B 原声 · 随机不重复。\n更换音乐、转场或指定次数请使用高级组合计划。');
+$('help').onclick=()=>info('快速使用','① 导入前贴、主视频和音乐，填写游戏名称。\n② 设置画面、声音和转场。\n③ 检查组合计划，再固定计划创建任务。\n④ 在导出队列开始、暂停或继续，成片可播放、下载。\n⑤ 本机历史只记录导出，不限制再次组合。');
+$('defaults').onclick=()=>info('一键拼接 · 保存位置与默认设置','成片保存到 data-web/workbench/exports。\n默认：竖屏 720p · 硬切 · 保留 A/B 原声 · 同批次随机不重复。\n更换音乐、转场或指定次数请使用高级组合计划。');
 for(const n of document.querySelectorAll('[data-desktop]')) n.onclick=()=>info(n.textContent,n.dataset.desktop);
 for(const n of document.querySelectorAll('[data-close]')) n.onclick=()=>$(n.dataset.close).close();
 
@@ -82,7 +82,7 @@ function controls() {
   $('pause').disabled=lock||!s.detail?.active||s.detail.stopping;
   $('abandon').disabled=lock||active||!(pending||counts.failed);
   $('quick-summary').textContent='已选 A '+a+' 条 × B '+b+' 条'+
-    (s.capacity===null?'':' · 扣除历史及任务占用后最多 '+s.capacity+' 条'+(s.capacity>500?'（单批最多 500 条）':''));
+    (s.capacity===null?'':' · 扣除未完成任务占用后最多 '+s.capacity+' 条'+(s.capacity>500?'（单批最多 500 条）':''));
 }
 function invalidate() {
   s.revision++;s.plan=null;$('pairs').replaceChildren();$('plan-summary').textContent='计划尚未生成。';controls();

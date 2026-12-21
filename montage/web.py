@@ -183,7 +183,7 @@ class Workbench:
 
         game = data.get('game')
         if not isinstance(game, str) or not 1 <= len(game.strip()) <= 80:
-            raise RequestError('请填写项目名称（1～80 字），用于区分去重历史。')
+            raise RequestError('请填写项目名称（1～80 字），用于分组查看历史。')
         game = game.strip()
         count = data.get('count')
         if not capacity_only and count != 'max' and (type(count) is not int or not 1 <= count <= MAX_BATCH):
@@ -243,7 +243,7 @@ class Workbench:
             if count == 'max':
                 count = min(capacity, MAX_BATCH)
             if not count:
-                raise RequestError('扣除历史和任务占用后，没有可用配对。')
+                raise RequestError('扣除未完成任务占用后，没有可用配对。')
             pairs = make_plan(a, b, count, mode, fixed=fixed, excluded=excluded, seed=seed)
             items = picks_a | picks_b
             per_job = {}

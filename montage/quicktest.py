@@ -120,8 +120,8 @@ def verify(folder):
             assert batch['settings']['resolution']=='720x1280' and not batch['settings']['subtitles']
             assert batch['settings']['a_sound']=='original' and batch['settings']['transition']=='cut'
             jobs=wait_done();assert len(w.store.history())==1
-            w.update_quick_summary();assert '最多 0 条' in w.quick_summary.text()
-            w.lists['a'].selectAll();w.update_quick_summary();assert '最多 1 条' in w.quick_summary.text()
+            w.update_quick_summary();assert '最多 1 条' in w.quick_summary.text()
+            w.lists['a'].selectAll();w.update_quick_summary();assert '最多 2 条' in w.quick_summary.text()
             w.tabs.setCurrentIndex(0);QTest.qWait(120);w.grab().save(str(folder/'one_click_light.png'))
             w.set_theme(True);QTest.qWait(100);w.grab().save(str(folder/'one_click_dark.png'));w.set_theme(False)
             assert w.resolution.currentData()=='360x640' and w.subtitles.isChecked() and w.overrides
@@ -129,12 +129,13 @@ def verify(folder):
         check('specified quantity real 720p export',specified)
         def maximum():
             w.tabs.setCurrentIndex(0);set_combo(w.quick_mode,'max');QTest.mouseClick(w.quick_button,Qt.MouseButton.LeftButton)
-            jobs=wait_done();assert len(jobs)==1 and len(w.store.history())==2
-            w.tabs.setCurrentIndex(0);QTest.mouseClick(w.quick_button,Qt.MouseButton.LeftButton);assert errors;errors.clear()
-            assert len(w.store.batches())==2 and len(w.store.excluded('one-click test'))==2
+            jobs=wait_done();assert len(jobs)==2 and len(w.store.history())==3
+            assert len({(j['a'], j['b']) for j in jobs})==2
+            assert len({row[4] for row in w.store.history()})==3
+            assert len(w.store.batches())==2 and not w.store.excluded('one-click test')
             w.tabs.setCurrentIndex(3);w.grab().save(str(folder/'export_complete.png'))
-            return dict(remaining_exported=1,no_repeat=True)
-        check('maximum remaining real export and history exclusion',maximum)
+            return dict(exported=2,history_reused=True)
+        check('maximum export reuses completed pairs',maximum)
         def cache():
             for name in ('cache','previews','frame_previews','cloud','thumbnails'):
                 p=data_dir()/name/'quicktest_marker';p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b'keep' if name in ('cloud','thumbnails') else b'remove')
@@ -149,7 +150,7 @@ def verify(folder):
             respond(QMessageBox.StandardButton.No);assert cache_sizes(data_dir())['processing']==before
             respond(QMessageBox.StandardButton.Yes);assert cache_sizes(data_dir())['processing']==0
             assert all(hashlib.sha256(Path(p).read_bytes()).hexdigest()==h for p,h in preserved.items())
-            assert len(w.store.history())==2 and len(w.store.batches())==2
+            assert len(w.store.history())==3 and len(w.store.batches())==2
             return dict(released_bytes=before,cancel_preserved=True,busy_rejected=True,cloud_sources_outputs_session_history_preserved=True)
         check('cache size and real cleanup controls',cache)
         def playback():
@@ -167,7 +168,7 @@ def verify(folder):
         def reopen():
             w.close();second=MainWindow()
             try:
-                assert len(second.store.history())==2 and len(second.store.batches())==2
+                assert len(second.store.history())==3 and len(second.store.batches())==2
                 assert len(second.assets['a'])==2 and second.output.text()==str(folder/'outputs')
                 assert all(hashlib.sha256(Path(p).read_bytes()).hexdigest()==h for p,h in source_hashes.items())
             finally:second.close()

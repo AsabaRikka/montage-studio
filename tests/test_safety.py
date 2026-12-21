@@ -6,8 +6,8 @@ from montage.subtitles import align_script, read_srt, write_srt
 
 
 def test_instruction_rejects_silent_constraint_loss():
-    assert parse_instruction('生成1000条，均匀分配，前贴01用200次，不重复配对，避开历史',20)['fixed']=={'0':200}
-    for text in ['生成10条，按内容挑最合适的','生成10条，生成20条','生成10条，不要均匀','生成10条，均匀随机分配','生成10条，允许重复','生成10条，前贴1至少用3次','生成0条']:
+    assert parse_instruction('生成1000条，均匀分配，前贴01用200次，不重复配对',20)['fixed']=={'0':200}
+    for text in ['生成10条，避开历史','生成10条，按内容挑最合适的','生成10条，生成20条','生成10条，不要均匀','生成10条，均匀随机分配','生成10条，允许重复','生成10条，前贴1至少用3次','生成0条']:
         with pytest.raises(PlanError):parse_instruction(text,20)
 
 

@@ -27,16 +27,47 @@ class Store:
         self.db.executescript('''
         CREATE TABLE IF NOT EXISTS batches(id TEXT PRIMARY KEY, game TEXT NOT NULL, created REAL, settings TEXT, assets TEXT, name TEXT);
         CREATE TABLE IF NOT EXISTS jobs(batch TEXT, number INTEGER, a TEXT, b TEXT, settings TEXT, status TEXT, output TEXT, error TEXT, PRIMARY KEY(batch,number));
-        CREATE TABLE IF NOT EXISTS history(game TEXT, a TEXT, b TEXT, batch TEXT, number INTEGER, output TEXT, completed REAL, PRIMARY KEY(game,a,b));
+        CREATE TABLE IF NOT EXISTS history(game TEXT, a TEXT, b TEXT, batch TEXT, number INTEGER, output TEXT, completed REAL, PRIMARY KEY(batch,number));
         CREATE TABLE IF NOT EXISTS reservations(game TEXT, a TEXT, b TEXT, batch TEXT, PRIMARY KEY(game,a,b));
         ''')
         self.db.commit()
+
+        self._upgrade_history()
+
+    def _upgrade_history(self):
+        def key():
+            return [r[1] for r in self.db.execute('PRAGMA table_info(history)') if r[5]]
+        if key() == ['batch', 'number']:
+            return
+        if key() != ['game', 'a', 'b']:
+            raise ValueError('无法识别历史表，请保留原数据库。')
+        with self.db:
+            self.db.execute('BEGIN IMMEDIATE')
+            if key() == ['batch', 'number']:
+                return
+            # Use another reader for the committed snapshot while holding the writer lock.
+            path = self.folder / f'before_history_112_{time.time_ns()}.sqlite3'
+            source = sqlite3.connect(self.folder/'history.sqlite3')
+            try:
+                target = sqlite3.connect(path)
+                try:
+                    source.backup(target)
+                    if target.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
+                        raise ValueError('升级前备份校验失败。')
+                finally:
+                    target.close()
+            finally:
+                source.close()
+            self.db.execute('CREATE TABLE history_new(game TEXT, a TEXT, b TEXT, batch TEXT NOT NULL, number INTEGER NOT NULL, output TEXT, completed REAL, PRIMARY KEY(batch,number))')
+            self.db.execute('INSERT INTO history_new SELECT game,a,b,batch,number,output,completed FROM history')
+            self.db.execute('DROP TABLE history')
+            self.db.execute('ALTER TABLE history_new RENAME TO history')
 
     def close(self):
         self.db.close()
 
     def excluded(self, game):
-        return set(self.db.execute('SELECT a,b FROM history WHERE game=? UNION SELECT a,b FROM reservations WHERE game=?', (game, game)))
+        return set(self.db.execute('SELECT a,b FROM reservations WHERE game=?', (game,)))
 
     def create(self, game, assets, pairs, settings, per_job, name=''):
         if not game.strip():
@@ -52,7 +83,7 @@ class Store:
         try:
             self.db.execute('BEGIN IMMEDIATE')
             if set(pairs) & self.excluded(game):
-                raise ValueError('配对已被历史或另一个任务使用，请重新生成计划。')
+                raise ValueError('配对已被未完成任务使用，请重新生成计划。')
             self.db.execute('INSERT INTO batches VALUES(?,?,?,?,?,?)', (bid, game, created, json.dumps(settings, ensure_ascii=False), json.dumps(assets, ensure_ascii=False), name))
             for number, ((a, b), custom) in enumerate(zip(pairs, per_job), 1):
                 custom = dict(custom)
@@ -90,7 +121,7 @@ class Store:
             if status == 'complete':
                 game = self.batch(bid)['game']
                 job = self.db.execute('SELECT a,b FROM jobs WHERE batch=? AND number=?', (bid, number)).fetchone()
-                self.db.execute('INSERT OR IGNORE INTO history VALUES(?,?,?,?,?,?,?)', (game, *job, bid, number, output, time.time()))
+                self.db.execute('INSERT INTO history VALUES(?,?,?,?,?,?,?)', (game, *job, bid, number, output, time.time()))
                 self.db.execute('DELETE FROM reservations WHERE game=? AND a=? AND b=? AND batch=?', (game, *job, bid))
 
     def abandon(self, bid):
@@ -118,11 +149,19 @@ class Store:
                 raise ValueError('备份数据库损坏。')
             self.backup(self.folder/f'before_restore_{int(time.time())}.sqlite3')
             source.backup(self.db)
+            self._upgrade_history()
         finally:
             source.close()
 
     def history(self, game=''):
         return list(self.db.execute('SELECT game,a,b,completed,output FROM history WHERE (?="" OR game=?) ORDER BY completed DESC', (game, game)))
+
+    def history_entries(self):
+        return list(self.db.execute('SELECT game,a,b,completed,output,batch,number FROM history ORDER BY completed DESC'))
+
+    def delete_entries(self, keys):
+        with self.db:
+            return sum(self.db.execute('DELETE FROM history WHERE batch=? AND number=?', key).rowcount for key in set(keys))
 
     def delete_history(self, game, a, b):
         """Remove one history index entry while preserving its output and task."""

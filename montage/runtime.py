@@ -16,7 +16,8 @@ def asset(name: str) -> Path:
 
 def data_dir() -> Path:
     override = os.environ.get('MONTAGE_DATA_DIR')
-    path = Path(override) if override else APP_DIR / 'data'
+    base = APP_DIR.parent if getattr(sys, 'frozen', False) and APP_DIR.name == 'StudioCore' else APP_DIR
+    path = Path(override) if override else base / 'data'
     try:
         path.mkdir(parents=True, exist_ok=True)
         test = path / '.write_test'

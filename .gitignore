@@ -13,3 +13,7 @@ release/
 test_results/
 *.log
 .playwright-cli/
+
+.tmp/
+logs/
+.signing/

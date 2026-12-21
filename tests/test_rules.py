@@ -61,10 +61,10 @@ def test_transactions_history_and_backup(tmp_path):
     s=Store(tmp_path/'db')
     assert len(s.history())==1 and s.jobs(bid)[1]['status']=='failed'
     s.abandon(bid)
-    assert s.excluded('game')=={('a','b')}
+    assert s.excluded('game')==set()
     with pytest.raises(ValueError): s.update(bid,2,'running')
     s.restore(tmp_path/'backup.sqlite3')
-    assert len(s.history())==1 and len(s.excluded('game'))==2
+    assert len(s.history())==1 and s.excluded('game')=={('a','c')}
     s.close()
 
 
@@ -76,13 +76,13 @@ def test_identity(tmp_path):
     assert identity(q)!=h
 
 
-def test_delete_history_releases_pair_and_keeps_output(tmp_path):
+def test_delete_history_leaves_pair_available_and_keeps_output(tmp_path):
     s=Store(tmp_path/'db')
     assets={'a':dict(path='a'), 'b':dict(path='b')}
     bid=s.create('game',assets,[('a','b')],{},[{}])
     output=tmp_path/'result.mp4';output.write_bytes(b'output')
     s.update(bid,1,'complete',str(output))
-    assert s.excluded('game')=={('a','b')}
+    assert s.excluded('game')==set()
     assert s.delete_history('game','a','b')==1
     assert s.history()==[]
     assert s.excluded('game')==set()

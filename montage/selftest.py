@@ -73,9 +73,7 @@ def verify(folder):
         result=run_batch(bid,folder=folder/'queue')
         assert result['counts']=={'complete':2}
         assert first_output.stat().st_mtime_ns==mtime and len(store.history())==2
-        try:make_plan([keys[0]],keys[1:],1,excluded=store.excluded('测试游戏'))
-        except ValueError:pass
-        else:raise AssertionError('未排除历史')
+        assert len(make_plan([keys[0]],keys[1:],2,excluded=store.excluded('测试游戏')))==2
         store.backup(folder/'历史备份.sqlite3');store.close()
         return dict(first=first,second=result)
     check('暂停重启恢复和历史',batch_recovery)

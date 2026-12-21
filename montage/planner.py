@@ -71,7 +71,7 @@ def make_plan(intros, mains, count, mode='balanced', fixed=None, excluded=(), se
     banned = set(map(tuple, excluded))
     available = [(a, b) for a in intros for b in mains if (a, b) not in banned]
     if count > len(available):
-        raise PlanError(f'排除历史及其他任务后只有{len(available)}个可用配对，无法生成{count}条。')
+        raise PlanError(f'排除未完成任务后只有{len(available)}个可用配对，无法生成{count}条。')
     degrees = Counter(a for a, _ in available)
     for a, n in fixed.items():
         if n > degrees[a]:
@@ -123,7 +123,7 @@ def make_plan(intros, mains, count, mode='balanced', fixed=None, excluded=(), se
             elif demand < 0:
                 flow.edge(node, tt, -demand)
         if flow.run(ss, tt) != required:
-            raise PlanError('历史排除或指定次数使严格均匀规则无法满足。请降低数量、调整指定次数，或选择随机分配；软件未生成重复配对。')
+            raise PlanError('未完成任务占用或指定次数使严格均匀规则无法满足。请降低数量、调整指定次数，或选择随机分配；软件未生成重复配对。')
         result = [(a, b) for a, b, edge in edges if edge[3]-edge[1] == 1]
     rng.shuffle(result)
     if len(result) != count or len(set(result)) != count or set(result) & banned:
@@ -135,8 +135,10 @@ def parse_instruction(text, intro_count):
     text = text.strip()
     if not text:
         raise PlanError('请输入组合要求。')
+    if '历史' in text:
+        raise PlanError('历史仅供查看，不能设置历史规则。请去掉历史相关要求。')
     if re.search(r'允许重复|可以重复|取消去重|不要去重', text):
-        raise PlanError('本工具始终排除历史和重复配对，不能执行允许重复的要求。')
+        raise PlanError('同一批次内不能重复配对，历史不限制新批次。')
     if re.search(r'不要均匀|不均匀|不要平均|不随机|不要随机', text):
         raise PlanError('请明确选择“随机分配”或“均匀分配”，不要使用否定描述。')
     if ('均匀' in text or '平均' in text) and '随机' in text:
@@ -162,7 +164,7 @@ def parse_instruction(text, intro_count):
         fixed[str(index-1)] = n
     remainder=text[:match.start()]+text[match.end():]
     remainder=re.sub(fixed_pattern,'',remainder,flags=re.I)
-    remainder=re.sub(r'严格均匀分配|均匀分配|平均分配|随机分配|均匀|平均|随机|不重复配对|不重复|排除历史配对|避开历史配对|排除历史|避开历史|成片|视频|请|帮我|并且|以及|同时|分别|和|与|，|。|、|；|,|;|\s','',remainder)
+    remainder=re.sub(r'严格均匀分配|均匀分配|平均分配|随机分配|均匀|平均|随机|不重复配对|不重复|成片|视频|请|帮我|并且|以及|同时|分别|和|与|，|。|、|；|,|;|\s','',remainder)
     if remainder:
         raise PlanError('离线解析没有理解这部分要求：'+remainder[:80]+'。请使用数量/均匀/随机/前贴次数表单，或配置AI接口；未忽略该要求。')
     return dict(count=int(match.group(1)), mode='balanced' if '均匀' in text or '平均' in text else 'random', fixed=fixed)

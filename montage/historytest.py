@@ -84,19 +84,19 @@ def verify(folder):
             try:window.preview_history(row,4);assert errors and '不存在' in errors[-1];errors.clear()
             finally:moved.rename(original)
             select([row]);confirm(QMessageBox.StandardButton.No)
-            assert len(window.store.history())==3 and window.store.excluded('历史测试')==set(pairs)
+            assert len(window.store.history())==3 and window.store.excluded('历史测试')==set()
             return dict(missing_file_prompt=True,cancel_keeps_history=True)
         check('文件缺失提示与取消删除',missing_and_cancel)
         def delete_one():
             select([row_for('历史测试',pairs[0])]);confirm(QMessageBox.StandardButton.Yes)
             assert window.history_table.rowCount()==2
-            assert window.store.excluded('历史测试')=={pairs[1]}
-            assert window.store.excluded('另一个游戏')=={pairs[0]}
+            assert window.store.excluded('历史测试')==set()
+            assert window.store.excluded('另一个游戏')==set()
             assert all(j['status']=='complete' for j in window.store.jobs(bid))
             return dict(selected_only=True,other_game_preserved=True,completed_jobs_preserved=True)
-        check('指定删除仅释放所选配对',delete_one)
+        check('仅删除所选记录',delete_one)
         def regenerate():
-            plan=make_plan([keys[0]],keys[1:],1,excluded=window.store.excluded('历史测试'))
+            plan=make_plan([keys[0]],keys[1:2],1,excluded=window.store.excluded('历史测试'))
             assert plan==[pairs[0]]
             replacement=window.store.create('历史测试',am,plan,settings,[settings])
             result=run_batch(replacement,folder=data_dir());assert result['counts']=={'complete':1},result
