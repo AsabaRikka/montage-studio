@@ -12,24 +12,16 @@ from package_lan import OUT, ROOT, APP, publisher, version
 HOST = 'win10-57'
 OPTIONS = ['-o', 'StrictHostKeyChecking=yes', '-o', 'BatchMode=yes']
 REMOTE = 'D:/Web Server/MontageUpdates'
-ACTIVATE = r"""
-import hashlib, os, sys
-from pathlib import Path
-root = Path('D:/Web Server/MontageUpdates')
-ver, digest = sys.argv[1:]
-package = root/f'MontageStudio-{ver}.zip'
-latest = root/'latest.txt'
-if latest.exists() and tuple(map(int, latest.read_text().split()[0].split('.'))) >= tuple(map(int, ver.split('.'))):
-    raise RuntimeError('Version must increase')
-for file in (package, root/'index.html', latest):
-    stage = file.with_name(file.name+'.part')
-    if file == package:
-        with stage.open('rb') as stream:
-            if hashlib.file_digest(stream, 'sha256').hexdigest().upper() != digest:
-                raise RuntimeError('Remote hash mismatch')
-    os.replace(stage, file)
-print('Published', ver, digest)
-"""
+
+def verify(key, manifest, name, number):
+    payload, signature = (OUT/manifest).read_bytes().rsplit(b' ', 1)
+    key.verify(b64decode(signature), payload, padding.PKCS1v15(), hashes.SHA256())
+    path = OUT/name
+    with path.open('rb') as stream:
+        sha = hashlib.file_digest(stream, 'sha256').hexdigest().upper()
+    if payload.decode() != f'{number} {path.stat().st_size} {sha}':
+        raise RuntimeError('Manifest mismatch')
+    return sha
 
 
 def publish():
@@ -42,18 +34,24 @@ def publish():
         data = json.loads(path.read_text(encoding='utf-8-sig'))
         if not data['passed'] or data['exe_sha256'] != digest:
             raise RuntimeError(f'Unverified {mode} binary')
-    manifest = OUT/'latest.txt'
-    payload, signature = manifest.read_bytes().rsplit(b' ', 1)
-    publisher(False).public_key().verify(b64decode(signature), payload, padding.PKCS1v15(), hashes.SHA256())
-    archive = OUT/f'MontageStudio-{version}.zip'
-    with archive.open('rb') as stream:
-        sha = hashlib.file_digest(stream, 'sha256').hexdigest().upper()
-    if payload.decode() != f'{version} {archive.stat().st_size} {sha}':
-        raise RuntimeError('Manifest mismatch')
-    for file in (archive, OUT/'index.html', manifest):
-        subprocess.run(['scp.exe', *OPTIONS, file, f'{HOST}:{REMOTE}/{file.name}.part'], check=True)
-    command = f'"{REMOTE}/runtime/python.exe" -I -B -S - {version} {sha}'
-    subprocess.run(['ssh.exe', *OPTIONS, HOST, command], input=ACTIVATE.encode(), check=True)
+    key = publisher(False).public_key()
+    archive = f'MontageStudio-{version}.zip'
+    index = f'files-{version}.gz'
+    checks = {archive: verify(key, 'full.txt', archive, version),
+              index: verify(key, 'delta.txt', index, version)}
+    channels = ['index.html', 'delta.txt']
+    if version == '1.0.13':
+        bridge = 'MontageStudio-1.0.12.1.zip'
+        checks[bridge] = verify(key, 'latest.txt', bridge, '1.0.12.1')
+        channels.append('latest.txt')
+    for name in channels:
+        checks[name] = hashlib.sha256((OUT/name).read_bytes()).hexdigest().upper()
+    for name in checks:
+        subprocess.run(['scp.exe', *OPTIONS, OUT/name, f'{HOST}:{REMOTE}/{name}.part'], check=True)
+    args = ' '.join(f'{k}={v}' for k, v in checks.items())
+    command = f'"{REMOTE}/runtime/python.exe" -I -B -S - {version} {args}'
+    subprocess.run(['ssh.exe', *OPTIONS, HOST, command],
+                   input=(ROOT/'scripts/activate_lan.py').read_bytes(), check=True)
 
 
 if __name__ == '__main__':

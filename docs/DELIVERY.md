@@ -1,8 +1,10 @@
-# 混剪工坊 1.0.12 交付记录
+# 混剪工坊 1.0.13 交付记录
 
 ## 局域网安装与更新
 
-从 [57 下载页](http://192.168.110.57:8798/) 获取完整包。使用 Windows 10/11 x64 和 .NET Framework 4.8，完整解压到本机可写的短路径。双击最外层 `MontageStudio.exe`，启动时检查更新。发布新版后自动下载完整包，校验签名和哈希再替换 `StudioCore`，保留上一版 `StudioCore.previous`。预留约 4 GB 额外空间。局域网不可达时继续使用已安装版本，失败原因见同目录 `update.log`。直接启动内层程序会跳过更新。
+从 [57 下载页](http://192.168.110.57:8798/) 获取完整包。使用 Windows 10/11 x64 和 .NET Framework 4.8，完整解压到本机可写的短路径。双击最外层 `MontageStudio.exe`，启动时检查更新。从 1.0.13 起，启动器核验签名清单并在本机复制未变化的文件，仅下载新增、变更或损坏的文件。所有文件校验通过后才切换，保留上一版。请预留约 4 GB 本机空间，首次更新时扫描和复制文件可能比下载更耗时。局域网不可达时继续使用已安装版本，失败原因见同目录 `update.log`。直接启动内层程序会跳过更新。
+
+已安装 1.0.12 的用户直接重开原来的外层程序即可，首次会自动下载约 30 KB 的过渡包。请保留整个安装目录。
 
 1.0.11 及更早版本需首次手动换包。退出旧程序，保留旧目录，备份本机历史页显示的实际数据目录，将整个 `data` 复制到新版外层启动程序旁，避免覆盖已有数据。首次打开旧库会先生成 `before_history_112_*.sqlite3` 备份，再升级历史表。回退到旧版请使用原文件夹和升级前数据，勿共用数据库。素材路径保持原位，跨电脑需重新定位。不要将个人 data 发给同事。
 
@@ -10,12 +12,18 @@
 
 开发机沿用 Python 3.14、现有 PyInstaller 依赖、cryptography、pywin32、.NET Framework 4.8 csc 和已验证 SSH 主机 win10-57。更新版本号后使用干净的 .tmp/dist 构建。发布签名由本机 Windows 用户保护，私有材料不入库、不上传。若丢失发布身份，旧客户端不能自动切换签名方，需重新分发启动器。
 
-1. 运行 `python -m PyInstaller --distpath .tmp/dist --workpath .tmp/build MontageStudio.spec`，保留旧版以便回退。
+1. 运行 `python -m PyInstaller --distpath .tmp/dist113 --workpath .tmp/build MontageStudio.spec`，保留旧版以便回退。
 2. 运行 `python scripts/package_lan.py` 和 `python scripts/verify_lan.py`。检查干净包不含用户数据，ZIP 校验通过。
-3. 对 release/LAN-版本/MontageStudio/StudioCore/MontageStudio.exe 依次运行 `--quick-test test_results/lan112_quick` 与 `--history-test test_results/lan112_history`。版本标识 112 对应 1.0.12，后续按版本替换中间的 .0.，每次使用新目录。
-4. 获得发布授权后运行 `python scripts/publish_lan.py`。脚本比对两份报告和核心 EXE，核验包签名与哈希，经 SSH 暂存，远端哈希通过后最后更新 latest.txt。发布版本须递增。交付后从局域网下载验证，启动器仅更新内层程序。需要回退时将修复版使用更高版本号重新发布。
+3. 对 release/LAN-版本/MontageStudio/StudioCore/MontageStudio.exe 依次运行 `--quick-test test_results/lan113_quick` 与 `--history-test test_results/lan113_history`。构建和报告目录中的版本标识 113 对应 1.0.13，后续按版本替换中间的 .0.，每次使用新目录。
+4. 获得发布授权后运行 `python scripts/publish_lan.py`。脚本比对两份报告和核心 EXE，核验包签名与哈希，经 SSH 暂存。57 通过 activate_lan.py 校验归档并按 SHA-256 存储去重后的文件，准备就绪后才更新 delta.txt。latest.txt 固定指向 1.0.12.1 过渡包，供旧启动器接入，不能拿新版完整包覆盖。发布版本须递增。交付后从局域网下载验证，启动器仅更新内层程序。需要回退时将修复版使用更高版本号重新发布。
 5. 57 服务根目录为 D:\Web Server\MontageUpdates。计划任务 Harness-MontageUpdates 以 LOCAL SERVICE 开机运行，仅开放本地子网 TCP 8798，读取专用 Python 标准库副本。脚本 scripts/install57.ps1 仅用于服务器初装，发布新版本无需重装或重启。
 
+
+### 增量更新维护
+
+全新安装使用 StudioCore，上一版为 StudioCore.previous。旧版自动接入后 StudioCore 只负责过渡，实际程序为 StudioEngine，上一版为 StudioEngine.previous。两种方式均从根目录运行，data 不参与切换。旧启动器仍会多查一次 latest.txt。不要手动删除过渡程序、历史版本清单或 objects。服务器保存完整包用于首次安装，升级流量按实际文件变化计算。大模型本身变化时也需要下载对应文件。
+
+scripts/check_delta.py 在授权的测试窗口用单机 15 路并发对比 1.0.12 并校验下载内容，仅计网络与哈希时间。执行前需要本地保留基线 ZIP 和签名身份。测试不包含客户端磁盘安装或 Wi-Fi 环境。
 
 ## 1.0.11 命名补丁
 

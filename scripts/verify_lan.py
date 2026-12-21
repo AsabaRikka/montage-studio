@@ -11,14 +11,14 @@ from package_lan import ROOT, OUT, PIN
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path == '/latest.txt':
-            data = (OUT/'latest.txt').read_bytes()
+        if self.path == '/delta.txt':
+            data = (OUT/'delta.txt').read_bytes()
             if self.server.bad_manifest:
                 data = b'9' + data[1:]
             size = len(data)
         else:
             self.server.requested = True
-            size = int((OUT/'latest.txt').read_text().split()[1])
+            size = int((OUT/'delta.txt').read_text().split()[1])
             data = b'incomplete'
         self.send_response(200)
         self.send_header('Content-Length', str(size))
@@ -50,7 +50,7 @@ def verify(base):
             assert subprocess.run([exe, '--update-only'], timeout=15).returncode == 1
             assert srv.requested != invalid
             assert (core/'version.txt').read_text() == '1.0.11'
-            assert not list(base.glob('.upgrade-*'))
+            assert not any(p.is_dir() and p != core for p in base.iterdir())
     finally:
         srv.shutdown()
         srv.server_close()
