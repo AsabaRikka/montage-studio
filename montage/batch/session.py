@@ -14,6 +14,7 @@ from .options import parse
 from .effects import ANCHORS
 from .render import render
 from montage.export.templates import Pattern
+from montage.offline.services import INSTALL, available
 from .tools import TOOLS, EXT, GROUP, TRANSITIONS, run_tool
 
 IMAGES = {'png','jpg','jpeg','webp','bmp'}
@@ -100,7 +101,8 @@ class Batch:
         if route=='state':
             with self.lock:
                 return dict(self.state,rows=[row.copy() for row in self.state['rows']],
-                            folder=str(self.output),transitions=TRANSITIONS,anchors=list(ANCHORS),desktop=bool(choose))
+                            folder=str(self.output),transitions=TRANSITIONS,anchors=list(ANCHORS),desktop=bool(choose),
+                            offline=available())
         if route=='stop':
             self.stop.set()
             return {}
@@ -135,6 +137,8 @@ class Batch:
             if isinstance(data['options'].get('workers'),list):
                 raise ValueError('请指定并行数量')
             if mode=='speech':
+                if not available():
+                    raise ValueError(INSTALL)
                 workers = 1
             if data['options'].get('transition','none') not in ['none',*TRANSITIONS]:
                 raise ValueError('无效转场')

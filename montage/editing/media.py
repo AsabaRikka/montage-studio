@@ -7,7 +7,7 @@ from pathlib import Path
 from montage.editing.engine import Engine
 from montage.editing.process import probe, signature, digest, Cancelled
 from montage.editing.filters import video_filter, audio_filter
-from montage.runtime import asset, self_command
+from montage.offline.services import command
 from montage.subtitles.captions import write_ass, read_srt
 
 
@@ -23,7 +23,7 @@ class MediaEngine(Engine):
         wav, temp = self.cache/(key+'.mix.wav'), self.cache/(key+'.partial.wav')
         try:
             self.runner.ffmpeg(['-i', source, '-vn', '-ar', '44100', '-ac', '2', '-c:a', 'pcm_f32le', wav])
-            self.runner.run(self_command('--separate', str(wav), str(temp), str(asset('models')/'separation'/'UVR-MDX-NET-Inst_HQ_3.onnx')))
+            self.runner.run(command('--separate',wav,temp))
             os.replace(temp, out)
         finally:
             wav.unlink(missing_ok=True)

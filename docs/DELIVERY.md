@@ -1,5 +1,20 @@
 # 混剪工坊交付记录
 
+## V2.2.1 本机精简版（2026-12-28）
+
+主 ZIP 为 `release/LAN-2.2.1/MontageStudio-2.2.1.zip`。308,853,864 字节，解压 603,926,537 字节。SHA-256 为 `1778106E7585926A9D4AEDFFF7B63AE7819613BA380F85F0D006946221439893`。
+
+扩展 ZIP 为 `release/Offline-2.2.1/OfflineTools-2.2.1.zip`。652,277,292 字节。SHA-256 为 `CE18078470677F97C39D53A675AB4306EBF88EF73D09C2288C6A986804476F05`。单独分发，解压后 OfflineTools 与 StudioCore 并列。主包增量不会安装扩展。新安装和旧版升级均适用。原版备份仍可能占用磁盘。
+
+主包沿用 MontageStudio.spec 和 scripts/package_lan.py。扩展使用新的空工作目录运行 `python -B -m PyInstaller --workpath .tmp/buildai221 --distpath .tmp/offline221 OfflineTools.spec`，再运行 `python -B scripts/package_offline.py .tmp/offline221`。每次构建使用新目录、新版本号，禁止覆盖旧发行物。扩展保留独立模型、签名清单和推理运行库。切勿把测试素材或用户数据放入待签名目录。
+
+| 本机回环升级起点 | 复用文件 | 下载文件 | 文件字节 | 清单字节 | 报告 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 2.2.0 | 316 | 9 | 9590827 | 15529 | test_results/upgrade-2.2.1-z1v9sq98/upgrade.json |
+| 1.0.14 | 292 | 33 | 9726967 | 15529 | test_results/upgrade-2.2.1-jsqvac6t/upgrade.json |
+
+各保留两条合成历史，再次启动只检查 delta.txt。异常签名、下载截断和离线回退通过。日志见 logs/verify221.log、logs/lean221.log、logs/lan221_studio.log、logs/lan221_batch.log、logs/lan221_v22.log 和 logs/voice221.log。未发布或跨机验收。
+
 ## V2.2 本机验收（2026-12-28）
 
 本地程序 `release/LAN-2.2.0/MontageStudio/MontageStudio.exe`。完整包 `release/LAN-2.2.0/MontageStudio-2.2.0.zip`，1,207,319,505 字节，SHA-256 为 `794509F894D0172AB8354E2C800C64DC595FD4E79F7C2D868EEC7B8DBE2CA066`。仅在本机签名和验证，未发布到 57。

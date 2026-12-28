@@ -11,7 +11,7 @@ const video=document.querySelector('video'),screen=$('screen');
 let queue=[],selected,mode='edit',busy=false,reading=false,seed=Date.now(),desktop=false,area='';
 const reports=[];
 function controls(){
-  $('run').disabled=reading||busy||!queue.length;
+  $('run').disabled=reading||busy||!queue.length||(mode==='speech'&&!state.offline);
   $('run').hidden=busy;$('cancel').hidden=!busy;
   $('previewBtn').disabled=busy||reading;
   $('previewBtn').hidden=mode!=='edit';
@@ -232,4 +232,4 @@ $('run').onclick=()=>run(false);$('previewBtn').onclick=()=>run(true);
 $('cancel').onclick=()=>call('stop');
 const state=await call('state');desktop=state.desktop;
 initCanvas('batch');initNaming('批量处理');initQueue(()=>queue.length);
-path(state.folder);setup(draw,state.anchors);tools(state.transitions,switchTo);switchTo('edit');
+path(state.folder);setup(draw,state.anchors);tools(state.transitions,switchTo,state.offline);switchTo('edit');

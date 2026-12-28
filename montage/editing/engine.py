@@ -8,7 +8,8 @@ import sqlite3
 import time
 import uuid
 from pathlib import Path
-from montage.runtime import asset, data_dir, self_command
+from montage.runtime import asset, data_dir
+from montage.offline.services import command
 from montage.subtitles.captions import read_srt, write_ass, write_srt
 from montage.editing.process import Cancelled, Runner, probe, signature, digest
 from montage.editing.filters import dimensions, video_filter, audio_filter, watermark_filter
@@ -74,16 +75,13 @@ class Engine:
             self.log(f'{Path(intro).name} 没有人声音轨，跳过自动字幕。')
             write_srt(path, [])
             return []
-        model = asset('models') / 'small'
-        if not (model / 'model.bin').is_file():
-            raise RuntimeError('缺少离线字幕模型，请使用完整便携包，或导入 SRT 字幕。')
         key = path.stem
         wav = self.cache / (key + '.wav')
         result = self.cache / (key + '.json')
         self.log(f'正在识别前贴口播：{Path(intro).name}（首次识别需要一些时间）')
         self.runner.ffmpeg(['-i', intro, '-map', '0:a:0', '-vn', '-ar', '16000', '-ac', '1', wav])
         try:
-            self.runner.run(self_command('--transcribe', str(wav), str(result), str(model), settings['language'], settings['vocabulary']))
+            self.runner.run(command('--transcribe',wav,result,settings['language'],settings['vocabulary']))
             segments = json.loads(result.read_text(encoding='utf-8'))
             write_srt(path, segments)
             if not segments:

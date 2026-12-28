@@ -12,14 +12,14 @@ const tasks={
   audio:['提取音频','导出 MP3，每条一份。'],
   silent:['提取画面','导出不含声音的 MP4，原视频编码需兼容 MP4。'],
   subs:['提取字幕','提取第一条内嵌文字字幕为 SRT，不识别画面中的字。'],
-  speech:['语音转字幕','本机离线识别中文并生成 SRT。请先校对人名、品牌和数字再烧录。停止操作会在当前识别结束后生效。'],
+  speech:['语音转字幕','本机离线识别中文并生成 SRT。请先校对人名、品牌和数字再烧录。'],
   cover:['嵌入封面','给 MP4 写入封面图，不改变首帧。播放器需支持封面显示。'],
   photo:['图转视频','每张图片生成一条静态 MP4。请添加图片。'],
   snapshot:['截图','导出指定时间点的 JPG。'],
   freeze:['定帧视频','将指定时间点的画面定格为一段无声视频。'],
   gif:['导出 GIF','截取一段生成 480 像素宽的动图。']
 };
-export function tools(fades,onSelect){
+export function tools(fades,onSelect,offline){
   const choices=$('choices');
   choices.replaceChildren();
   for(const [k,[title,desc]] of Object.entries(tasks)){
@@ -27,6 +27,7 @@ export function tools(fades,onSelect){
       if(!onSelect(k))return;
       for(const b of choices.children)b.classList.toggle('active',b===button);
       $('toolName').textContent=title;$('desc').textContent=desc;
+      if(k==='speech'&&!offline)$('desc').textContent='需要离线扩展。将扩展包中的 OfflineTools 文件夹解压到最外层 MontageStudio.exe 旁，重新打开软件即可。导入和烧录已有 SRT 无需扩展。';
       const form=$('toolForm');form.replaceChildren();
       if(['merge','folders','montage'].includes(k)){
         const labels={fade:'淡化',fadeblack:'淡黑',fadegrays:'灰度渐变',fadewhite:'淡白',dissolve:'溶解',distance:'距离',

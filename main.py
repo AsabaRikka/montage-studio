@@ -11,6 +11,8 @@ def main():
         os.environ.setdefault('MONTAGE_DATA_DIR', str(target.parent / (target.stem + '_diagnostic_data')))
     if len(sys.argv)>1:
         mode=sys.argv[1]
+        if getattr(sys,'frozen',False) and mode not in ('--studio-test','--screenshot','--self-test','--run-batch'):
+            raise ValueError('旧界面诊断请使用源码环境，离线识别请在批量处理中使用。')
         if mode=='--studio-test':
             from montage.diagnostics.studio import verify
             return verify(Path(sys.argv[2]).resolve())

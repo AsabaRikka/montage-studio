@@ -5,7 +5,8 @@ import os
 import threading
 import time
 from montage.editing.process import Runner, probe, Cancelled
-from montage.runtime import asset, write_json, data_dir
+from montage.runtime import write_json, data_dir
+from montage.offline.services import available
 from montage.editing.media import MediaEngine
 from montage.export.service import SETTINGS, scan, run_batch
 from montage.history.store import Store
@@ -77,7 +78,7 @@ def verify(folder):
         store.backup(folder/'历史备份.sqlite3');store.close()
         return dict(first=first,second=result)
     check('暂停重启恢复和历史',batch_recovery)
-    if (asset('models')/'small'/'model.bin').exists():
+    if available():
         def offline_asr():
             e=MediaEngine(data=folder/'asr')
             try:return e.ensure_subtitles(a,dict(SETTINGS,language='zh'))

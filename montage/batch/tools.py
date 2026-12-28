@@ -1,9 +1,9 @@
 """Standalone queue operations using local media only."""
 import json
 import re
-from montage.runtime import asset
+from montage.offline.services import command
 from montage.server.media import FORMATS
-from montage.subtitles.captions import transcribe, write_srt
+from montage.subtitles.captions import write_srt
 from .render import Graph
 from .picture import even, fill
 
@@ -18,7 +18,7 @@ def speech(runner,path,dest):
     temp = dest.with_suffix('.json')
     runner.ffmpeg(['-protocol_whitelist','file','-format_whitelist',FORMATS,'-i',path,
                    '-vn','-ar',16000,'-ac',1,wav])
-    transcribe(wav,temp,asset('models/small'))
+    runner.run(command('--transcribe',wav,temp,'zh',''))
     rows = json.loads(temp.read_text('utf8'))
     if not rows:
         raise ValueError('未识别到语音')

@@ -1,5 +1,7 @@
 # 混剪工坊维护要点
 
+- V2.2.1 起主包只装 Web 工作台和必要依赖。Qt 诊断保留在源码。不要重新全量收集 assets 或推理依赖。OfflineTools 与 StudioCore 并列，主包由现有更新公钥生成校验资源。识别或分离之前核验独立扩展的签名和文件清单，模型不自动下载。旧版增量升级后要用这些功能也需另装扩展。
+
 - V2.2 使用浅色工作台和深灰双箭头。三个页面共用 montage/banner/ui 下的 naming.js、canvas.js、paper.css。已保存模板存入本机数据目录独立的 naming-templates.json，不依赖浏览器端口。历史中的旧规则继续由 ExportRule 解析。新尺寸按原有渲染设置传递，不改变数据库结构。
 
 - 批量处理使用独立会话和临时文件，入口见 montage/studio/ui/batch 与 montage/batch，不向一键混剪添加高级参数，不用 SQLite 历史排除组合。FFmpeg 循环素材输入须限长，否则叠加画中画、循环背景音与片尾时可能无法结束。保留 tests/batch/test_video.py 组合回归。

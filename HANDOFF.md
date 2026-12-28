@@ -1,5 +1,11 @@
 # 当前交接
 
+## V2.2.1 精简版（2026-12-28）
+
+从 `release/LAN-2.2.1/MontageStudio/MontageStudio.exe` 启动。保留旧发行包。日常剪辑只需约 309 MB 主包。自动语音识别和旧任务音频分离需另装 652 MB 离线扩展，见 [交付记录](docs/DELIVERY.md)。旧版 Qt 界面及诊断保留在源码。主包用 Windows 原生文件锁代替 Qt，继续使用本机浏览器和原生选片。
+
+已用隔离数据验证打包工作台、扩展、主 ZIP 和两条本地增量升级路径。未向 57 发布，未推送 Git。未测真实公司素材和多机并发，详见 .harness/HANDOFF.md。
+
 ## V2.2 浅色工作台（2026-12-28）
 
 从 `release/LAN-2.2.0/MontageStudio/MontageStudio.exe` 启动。使用方法见 [使用说明](docs/使用说明.md)，版本、签名与本机增量见 [交付记录](docs/DELIVERY.md)。

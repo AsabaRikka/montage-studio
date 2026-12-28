@@ -19,16 +19,30 @@ def browser():
     raise RuntimeError('未找到 Chrome 或 Edge，请检查本机浏览器。')
 
 
+def acquire(path):
+    """An exclusive Windows handle also releases the lock on a crash."""
+    import ctypes
+    from ctypes import wintypes as w
+    create=ctypes.WinDLL('kernel32',use_last_error=True).CreateFileW
+    create.argtypes=[w.LPCWSTR,w.DWORD,w.DWORD,w.LPVOID,w.DWORD,w.DWORD,w.HANDLE]
+    create.restype=w.HANDLE
+    # GENERIC_WRITE, no sharing, OPEN_ALWAYS, FILE_FLAG_DELETE_ON_CLOSE.
+    handle=create(str(path),0x40000000,0,None,4,0x04000000,None)
+    if handle==w.HANDLE(-1).value:
+        code=ctypes.get_last_error()
+        if code in (32,33):
+            return None
+        raise ctypes.WinError(code)
+    return w.HANDLE(handle)
+
+
 def launch(screenshot=None):
-    from PySide6.QtCore import QLockFile
-    from PySide6.QtWidgets import QApplication, QMessageBox
+    import ctypes
 
     root = data_dir()
-    lock = QLockFile(str(root/'app.lock'))
-    lock.setStaleLockTime(0)
-    if not lock.tryLock(0):
-        app = QApplication([])
-        QMessageBox.information(None, '混剪工坊', '软件已经运行，请回到已打开的窗口。')
+    lock = acquire(root/'app.lock')
+    if lock is None:
+        ctypes.windll.user32.MessageBoxW(None,'软件已经运行，请回到已打开的窗口。','混剪工坊',0x40)
         return 0
     try:
         with serve(root) as url, TemporaryDirectory(dir=root, prefix='browser_') as profile:
@@ -47,7 +61,6 @@ def launch(screenshot=None):
                 args.append('--app='+url)
             env = dict(os.environ, TEMP=profile, TMP=profile)
             if getattr(sys, 'frozen', False):
-                import ctypes
                 ctypes.windll.kernel32.SetDllDirectoryW(None)
             try:
                 process = subprocess.Popen(args, env=env, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
@@ -58,4 +71,4 @@ def launch(screenshot=None):
                 raise RuntimeError('浏览器应用窗口启动或运行失败。')
         return 0
     finally:
-        lock.unlock()
+        ctypes.windll.kernel32.CloseHandle(lock)

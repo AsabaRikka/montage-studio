@@ -13,7 +13,7 @@ JS_IMPORT = re.compile(r"""(?:^|\n)\s*(?:import|export)\s+(?:[^;]*?\sfrom\s+)?['
 
 
 def source_files(root):
-    for name in ('main.py', 'MontageStudio.spec'):
+    for name in ('main.py', 'MontageStudio.spec', 'OfflineTools.spec'):
         if (root / name).is_file():
             yield root / name
     for area in AREAS:

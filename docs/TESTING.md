@@ -1,5 +1,11 @@
 # 测试分级
 
+## V2.2.1 精简包
+
+- `python -B tests/studio/lean_smoke.py 新目录名` 核对主 ZIP 与实际发行目录、静态资源、敏感文件排除和离线功能缺失提示。保留第三方许可。tests/studio/test_lean.py 检查 Windows 互斥、扩展缺失与签名校验。
+- 主包使用 --studio-test、--self-test、--screenshot 及下方工作台、批处理回归。原 --quick-test、--history-test 和 --banner-test 等 Qt 诊断只在源码环境使用。工作台测试实际覆盖重复导出、历史和内嵌横幅。
+- 在隔离目录解压两个 ZIP，启动内层测试服务，用合成中文语音跑语音转字幕、SRT 导入和烧录，查看帧并试听。不要往正式发行目录安装测试扩展。
+
 ## V2.2 工作台
 
 - 在工程根目录使用隔离的 TEMP、TMP、MONTAGE_DATA_DIR。先跑 `python -B scripts/check_structure.py` 和 `python -B -m pytest -q`。tests/studio/test_v22.py 覆盖规则校验、模板增删、输出尺寸与第 51 条任务翻页。
