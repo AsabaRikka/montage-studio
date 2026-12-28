@@ -26,9 +26,10 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
 
-def verify(base):
-    srv = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+def compile_test_launcher(base, srv):
     src = (ROOT/'src/Launcher.cs').read_text(encoding='utf-8')
+    if src.count('192.168.110.57:8798') != 1:
+        raise ValueError('Check launcher server configuration before running offline tests')
     test = src.replace('192.168.110.57:8798', '127.0.0.1:' + str(srv.server_port))
     (base/'Test.cs').write_text(test, encoding='utf-8')
     csc = Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
@@ -36,6 +37,13 @@ def verify(base):
     subprocess.run([csc, '/nologo', '/target:winexe', '/codepage:65001',
                     '/r:System.IO.Compression.FileSystem.dll', '/r:System.IO.Compression.dll',
                     '/out:' + str(exe), base/'Test.cs', PIN], check=True)
+    return exe
+
+
+def verify(base):
+    srv = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+    exe = compile_test_launcher(base, srv)
+    csc = Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
     core = base/'StudioCore'
     core.mkdir()
     (core/'version.txt').write_text('1.0.11')

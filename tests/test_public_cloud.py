@@ -2,9 +2,9 @@ import copy
 import json
 import threading
 import pytest
-from montage.cloud import CloudLibrary, DEFAULT_URL
-from montage.core import Cancelled
-from montage.public_cloud import PublicFeishu, PublicAccessError, public_rows, safe_host
+from montage.cloud.library import CloudLibrary, DEFAULT_URL
+from montage.editing.process import Cancelled
+from montage.cloud.public import PublicFeishu, PublicAccessError, public_rows, safe_host
 
 
 def table():
@@ -38,7 +38,7 @@ def test_public_urls_and_cancellation():
 
 
 def test_public_refresh_never_uses_cli_and_preserves_failed_catalog(tmp_path,monkeypatch):
-    import montage.public_cloud as public
+    import montage.cloud.public as public
     lib=CloudLibrary(tmp_path);lib.library['cache']={'kept':{'asset':{}}}
     target=dict(base_token='b',table_id='t',view_id='v')
     class Client:
@@ -62,7 +62,7 @@ def test_old_config_defaults_public_without_deleting_cache(tmp_path):
 
 
 def test_migrated_account_catalog_never_uses_cli_in_public_mode(tmp_path,monkeypatch):
-    import montage.public_cloud as public
+    import montage.cloud.public as public
     lib=CloudLibrary(tmp_path)
     item=dict(key='k',name='a',filename='a.mp4',record_id='r',file_token='f',size=1)
     lib.library=dict(access_mode='account',target={},items=[item],cache={},source_url=DEFAULT_URL)
@@ -78,8 +78,8 @@ def test_migrated_account_catalog_never_uses_cli_in_public_mode(tmp_path,monkeyp
 
 
 def test_public_sync_failure_cancel_cleanup_and_completed_reuse(tmp_path,monkeypatch):
-    import montage.public_cloud as public
-    import montage.cloud as cloud
+    import montage.cloud.public as public
+    import montage.cloud.library as cloud
     lib=CloudLibrary(tmp_path)
     target=dict(base_token='b',table_id='t',view_id='v')
     items=[dict(key=k,record_id=k,file_token=k,filename=k+'.mp4',name=k,size=3) for k in ['ok','bad','cancel']]

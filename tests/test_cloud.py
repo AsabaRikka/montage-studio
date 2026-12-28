@@ -2,8 +2,8 @@ import json
 import threading
 from pathlib import Path
 import pytest
-from montage.cloud import CloudLibrary, normalize_records
-from montage.core import Cancelled
+from montage.cloud.library import CloudLibrary, normalize_records
+from montage.editing.process import Cancelled
 
 
 def row(n):
@@ -48,7 +48,7 @@ def test_refresh_pagination_commits_only_complete_catalog(tmp_path,monkeypatch):
 
 
 def test_sync_failure_cancel_and_offline_reuse(tmp_path,monkeypatch):
-    import montage.cloud as cloud
+    import montage.cloud.library as cloud
     library=CloudLibrary(tmp_path);library.config['access_mode']='account';target=dict(base_token='base',table_id='table')
     items=normalize_records([row(1),row(2),row(3)],target)
     for item in items:item['size']=3

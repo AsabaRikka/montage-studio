@@ -1,8 +1,8 @@
 import json
 import pytest
-from montage.planner import parse_instruction, PlanError
-from montage.service import api_rules
-from montage.subtitles import align_script, read_srt, write_srt
+from montage.planning.rules import parse_instruction, PlanError
+from montage.export.service import api_rules
+from montage.subtitles.captions import align_script, read_srt, write_srt
 
 
 def test_instruction_rejects_silent_constraint_loss():

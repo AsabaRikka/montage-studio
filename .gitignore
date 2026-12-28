@@ -17,3 +17,15 @@ test_results/
 .tmp/
 logs/
 .signing/
+.env
+.env.*
+!.env.example
+tools/
+.pytest_cache/
+# Local Harness index and exported conversations
+/.harness/project.json
+/PROJECT_JOURNEY.html
+/PROJECT_SESSIONS.json
+/PROJECT_SESSIONS.md
+/PROJECT_SUMMARY.md
+/sessions_export/

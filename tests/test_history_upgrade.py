@@ -2,7 +2,7 @@ import sqlite3
 
 import pytest
 
-from montage.store import Store
+from montage.history.store import Store
 
 
 def legacy(tmp_path):

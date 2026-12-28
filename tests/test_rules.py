@@ -2,8 +2,8 @@ from collections import Counter
 import itertools
 import random
 import pytest
-from montage.planner import make_plan, PlanError, parse_instruction
-from montage.store import Store, identity
+from montage.planning.rules import make_plan, PlanError, parse_instruction
+from montage.history.store import Store, identity
 
 
 def test_production_size():

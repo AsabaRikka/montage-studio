@@ -139,7 +139,7 @@ elif args.mode=='zip':
     if args.cloud_baseline_version:
         baseline=json.loads((release/('交付包校验_'+args.cloud_baseline_version+'.json')).read_text(encoding='utf-8'))
         cloud_hash=baseline['exe_sha256']
-        for path in ('montage/cloud.py','montage/cloud_ui.py','montage/media.py','montage/service.py','montage/runtime.py','montage/thumbnails.py','MontageStudio.spec'):
+        for path in ('montage/cloud/library.py','montage/ui/pages/cloud.py','montage/editing/media.py','montage/export/service.py','montage/runtime.py','montage/materials/thumbnails.py','MontageStudio.spec'):
             previous=subprocess.check_output(['git','show','v'+args.cloud_baseline_version+':'+path],cwd=root)
             if previous.replace(b'\r\n',b'\n')!=(root/path).read_bytes().replace(b'\r\n',b'\n'):
                 raise SystemExit('Cloud baseline cannot be reused after module changes: '+path)

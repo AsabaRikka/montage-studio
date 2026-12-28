@@ -1,17 +1,21 @@
 """Run with installed Python Playwright and system Chrome. No browser download."""
 import os
+from pathlib import Path
 import threading
 import tempfile
 from test_banner import ROOT, sample, Studio
+from montage import __version__
 from montage.banner.app import Handler, Server
 from montage.banner.media.analyze import inspect_video
 
-output=ROOT/'test_results'/'banner114'/'playwright'
+reports=ROOT/'test_results'
 scratch=ROOT/'.tmp'
-for directory in (scratch,output):
+for directory in (scratch,reports):
     if directory.resolve()!=directory:
         raise RuntimeError('测试目录存在链接')
     directory.mkdir(exist_ok=True,parents=True)
+output=Path(tempfile.mkdtemp(prefix=f'banner-{__version__}-',dir=reports))
+print(output)
 os.environ.update(TEMP=str(scratch), TMP=str(scratch))
 os.environ.setdefault('PLAYWRIGHT_BROWSERS_PATH',str(scratch/'browsers'))
 from playwright.sync_api import sync_playwright,expect
@@ -111,7 +115,6 @@ def exercise(pw,server,cases):
 
 if __name__=='__main__':
     with tempfile.TemporaryDirectory(dir=scratch) as session, Server(('127.0.0.1',0),Handler) as local:
-        from pathlib import Path
         base=Path(session)
         sample(base,'0.mp4',0,70,True)
         sample(base,'1.mp4',1,40,False)

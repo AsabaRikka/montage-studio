@@ -1,5 +1,14 @@
 # 测试分级
 
+## 1.0.15 起的结构与升级验证
+
+1. 在项目根目录运行 `python scripts/check_structure.py` 和 `python -B -m pytest -q`。检查新增目录、单文件行数、业务模块与 UI 的依赖方向和循环导入。规则见 [工程维护说明](ARCHITECTURE.md)。
+2. 运行 `python -B tests/web_smoke.py` 与 `python -B tests/banner/ui_smoke.py`。用本机 Chrome 和生成素材验证浏览器交互。横幅测试将每轮截图单独保存在 test_results 下。
+3. 用新构建的内层 EXE 和全新输出目录分别运行 `--ui-test`、`--self-test`、`--player-test`、`--subtitle-test`、`--sound-test`，以及 [交付说明](DELIVERY.md) 中的一键、历史和横幅检查。仅在隔离目录运行，避免使用指向业务库的 MONTAGE_DATA_DIR。桌面测试顺序执行，保留失败报告。
+4. 打包后运行 `python -B scripts/verify_lan.py` 检查签名失败、截断和离线回退，再运行 `python -B scripts/verify_local_upgrade.py 1.0.14`。参数为已保留的上一版，测试会独立复制旧版程序、构造两条重复历史并在回环地址执行升级。最终截图和结果保存至 test_results/upgrade-版本-随机目录。无需访问 57。
+
+## 旧版专项检查
+
 命名小更新用 `python main.py --quick-test test_results/naming_<版本> --naming-only`：独立合成媒体、旧云端标签描述显示、真实右键菜单/改名输入、共用规则设置、三种命名的实际720p一键导出及完整解码、高级计划命名快照、Qt播放解码、会话重开/恢复描述/历史身份保护。约半分钟；另跑 `tests/test_naming.py` 和相关云端纯逻辑/规则单测。发布只对最终EXE运行命名及数秒布局检查，不重复声音、字幕、网络下载或压力测试。报告必须全部通过且版本/EXE哈希一致，首轮失败报告保留并明确排除。
 
 纯素材布局修复使用 `python main.py --quick-test test_results/layout_<版本> --layout-only`，只检查隔离合成卡片、三种窗口尺寸、A/B/云端真实鼠标勾选、末尾素材滚动、短窗口整页滚动、链接展开和保存位置窗口。源码检查约数秒；发布时对最终 EXE 再运行该入口。布局不涉及媒体处理时不重复云端下载、字幕识别、音频分离或长视频测试。小修复可交付独立完整文件夹与基于指定旧版的小补丁，避免再次压缩全部依赖；必须记录补丁基线、文件哈希并验证补丁应用后的 EXE。

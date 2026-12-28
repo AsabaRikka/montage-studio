@@ -1,4 +1,5 @@
-from montage.workflow import available_count, cache_sizes, clear_processing_cache
+from montage.planning.capacity import available_count
+from montage.history.cache import cache_sizes, clear_processing_cache
 
 
 def test_capacity_filters_history_and_pending_pairs():

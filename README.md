@@ -55,7 +55,7 @@ A 前贴 / 口播  +  B 主视频  +  音乐
 
 ## 当前版本
 
-桌面便携版为 **1.0.14**。便携交付包含程序、FFmpeg、字体和离线模型，使用时请保留完整文件夹。Web 工作台当前从源码单独启动。
+本地工程版本为 **1.0.15**。局域网发布版本以 57 下载页为准。便携交付包含程序、FFmpeg、字体和离线模型，使用时请保留完整文件夹。Web 工作台当前从源码单独启动。
 
 项目已经完成本机合成素材验证：包括真实 720p 导出、Qt 播放解码、字幕与声音相关流程、历史保护、布局、升级和成片命名。验证使用隔离数据和合成媒体，不代表已经在第二台电脑或真实公司素材上验收；真实混音仍应先试听。
 
@@ -76,13 +76,15 @@ pip install -r requirements.txt
 python main.py
 ```
 
-运行测试：
+目录和依赖边界见 [工程维护说明](docs/ARCHITECTURE.md)。运行测试时会自动检查结构。
 
 ```powershell
 python -m pytest -q
+python scripts/check_structure.py
+python tests/web_smoke.py
 ```
 
-构建便携程序需要 PyInstaller 和完整资源，具体步骤见 [docs/TESTING.md](docs/TESTING.md) 及 `MontageStudio.spec`。测试产物、用户 `data`、发布包、模型和大型二进制文件默认被 `.gitignore` 排除。
+浏览器实测需要已安装的 Python Playwright 和 Chrome。便携包需要 PyInstaller 和完整资源，步骤见 [交付说明](docs/DELIVERY.md) 和 `MontageStudio.spec`。测试产物、用户 `data`、发布包、模型和大型二进制文件默认被 `.gitignore` 排除。
 
 ## 数据与隐私边界
 

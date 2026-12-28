@@ -15,29 +15,29 @@ def main():
             import os
             folder = Path(sys.argv[2]).resolve()
             os.environ['MONTAGE_DATA_DIR'] = str(folder/'diagnostic_data')
-            from montage.banner.diagnostic import verify
+            from montage.diagnostics.banner import verify
             return verify(folder)
         if mode=='--quick-test':
             import os
             os.environ.setdefault('MONTAGE_DATA_DIR',str(Path(sys.argv[2]).resolve()/'diagnostic_data'))
             if '--naming-only' in sys.argv:
-                from montage.namingtest import verify
+                from montage.diagnostics.namingtest import verify
                 return verify(Path(sys.argv[2]))
             if '--layout-only' in sys.argv:
-                from montage.quicktest import verify_layout
+                from montage.diagnostics.quicktest import verify_layout
                 return verify_layout(Path(sys.argv[2]))
-            from montage.quicktest import verify
+            from montage.diagnostics.quicktest import verify
             return verify(Path(sys.argv[2]))
         if mode=='--transcribe':
-            from montage.subtitles import transcribe
+            from montage.subtitles.captions import transcribe
             transcribe(Path(sys.argv[2]),Path(sys.argv[3]),Path(sys.argv[4]),sys.argv[5],sys.argv[6])
             return 0
         if mode=='--separate':
-            from montage.separation import separate
+            from montage.audio.separation import separate
             separate(Path(sys.argv[2]),Path(sys.argv[3]),Path(sys.argv[4]))
             return 0
         if mode=='--run-batch':
-            from montage.service import run_batch
+            from montage.export.service import run_batch
             from montage.runtime import write_json
             result=run_batch(sys.argv[2],retry=True)
             if len(sys.argv)>3:
@@ -46,49 +46,49 @@ def main():
         if mode=='--self-test':
             import os
             os.environ.setdefault('MONTAGE_DATA_DIR',str(Path(sys.argv[2]).resolve()/'diagnostic_data'))
-            from montage.selftest import verify
+            from montage.diagnostics.selftest import verify
             return verify(Path(sys.argv[2]))
         if mode=='--ui-test':
             import os
             os.environ.setdefault('MONTAGE_DATA_DIR',str(Path(sys.argv[2]).resolve()/'diagnostic_data'))
-            from montage.uitest import verify
+            from montage.diagnostics.uitest import verify
             return verify(Path(sys.argv[2]))
         if mode=='--cloud-test':
             import os
             os.environ.setdefault('MONTAGE_DATA_DIR',str(Path(sys.argv[2]).resolve()/'diagnostic_data'))
-            from montage.cloudtest import verify
+            from montage.diagnostics.cloudtest import verify
             return verify(Path(sys.argv[2]))
         if mode=='--public-cloud-test':
             import os
             os.environ.setdefault('MONTAGE_DATA_DIR',str(Path(sys.argv[2]).resolve()/'diagnostic_data'))
-            from montage.cloudtest import verify
+            from montage.diagnostics.cloudtest import verify
             return verify(Path(sys.argv[2]), public=True)
         if mode=='--player-test':
             import os
             os.environ.setdefault('MONTAGE_DATA_DIR',str(Path(sys.argv[2]).resolve()/'diagnostic_data'))
-            from montage.playertest import verify
+            from montage.diagnostics.playertest import verify
             return verify(Path(sys.argv[2]))
         if mode=='--history-test':
             import os
             os.environ.setdefault('MONTAGE_DATA_DIR',str(Path(sys.argv[2]).resolve()/'diagnostic_data'))
-            from montage.historytest import verify
+            from montage.diagnostics.historytest import verify
             return verify(Path(sys.argv[2]))
         if mode=='--subtitle-test':
             import os
             os.environ.setdefault('MONTAGE_DATA_DIR',str(Path(sys.argv[2]).resolve()/'diagnostic_data'))
-            from montage.subtitletest import verify
+            from montage.diagnostics.subtitletest import verify
             return verify(Path(sys.argv[2]))
         if mode=='--sound-test':
             import os
             os.environ.setdefault('MONTAGE_DATA_DIR',str(Path(sys.argv[2]).resolve()/'diagnostic_data'))
-            from montage.soundtest import verify
+            from montage.diagnostics.soundtest import verify
             return verify(Path(sys.argv[2]))
         if mode in ('--delivery-test','--stress-test'):
             import os
             os.environ.setdefault('MONTAGE_DATA_DIR',str(Path(sys.argv[2]).resolve()/'diagnostic_data'))
-            from montage.deliverytest import extras,stress
+            from montage.diagnostics.deliverytest import extras, stress
             return (extras if mode=='--delivery-test' else stress)(Path(sys.argv[2]))
-    from montage.gui import launch
+    from montage.ui.window import launch
     return launch(sys.argv)
 
 
