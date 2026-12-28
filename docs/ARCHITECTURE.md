@@ -1,5 +1,11 @@
 # 混剪工坊维护地图
 
+## 1.0.17 封面与命名
+
+- `montage/cloud/covers.py` 使用现有飞书公开视图会话，仅请求当前视图授权的附件封面。每批最多 8 条，同时最多取 3 张，校验后缩放并重新编码。保留 160 条会话内缓存，刷新目录后重置。封面请求和视频下载相互独立，账号模式不转用匿名服务。
+- `montage/studio/ui/covers.js` 按列表可见范围加载。签名链接和临时解码信息留在本机服务进程内。无图、超时或校验失败只影响对应封面。浏览器收到的是 JPEG 数据。
+- `montage/banner/ui/naming.js` 和同目录 naming.css 由两页共用，页面各自维护临时规则。后端复用 `montage/banner/media/naming.py`。混剪创建任务前校验命名参数，使用原有每条任务的 output_name 保存文件名。未启用时走原来的 b_a 规则。数据库和更新协议未变。
+
 ## 1.0.16 日常入口
 
 - `main.py` 调用 `montage/studio/desktop.py`。复用本机 Chrome 或 Edge 的应用窗口，单独配置临时资料目录，退出后释放 app.lock。截图模式调用同一前端。

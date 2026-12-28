@@ -4,6 +4,7 @@ from pathlib import Path
 from random import Random
 from threading import Event, Lock, Thread
 
+from montage.banner.media.naming import ExportRule
 from montage.editing.process import Cancelled
 from montage.export.service import SETTINGS, run_batch
 from montage.history.store import Store
@@ -12,6 +13,7 @@ from montage.planning.rules import make_plan
 
 
 def create_mix(store, catalog, data, stop, notify):
+    naming = ExportRule.parse(data['naming']) if data.get('naming') is not None else None
     intros = catalog.resolve('a', data['a'], stop, notify)
     mains = catalog.resolve('b', data['b'], stop, notify)
     if stop.is_set():
@@ -37,11 +39,16 @@ def create_mix(store, catalog, data, stop, notify):
                 break
     else:
         pairs = make_plan(list(intros), list(mains), count, 'random', excluded=excluded)
-    recipe = dict(SETTINGS, output=str(catalog.output), naming_rule='b_a',
+    recipe = dict(SETTINGS, output=str(catalog.output),
                   subtitles=False, a_sound='original', b_sound='original', a_music='', b_music='')
     if stop.is_set():
         raise InterruptedError
-    return store.create(catalog.game, intros | mains, pairs, recipe, [recipe]*len(pairs),
+    if naming:
+        per_job = [dict(recipe, output_name=naming.filename(i, mix=True)) for i in range(1,len(pairs)+1)]
+    else:
+        recipe['naming_rule'] = 'b_a'
+        per_job = [recipe]*len(pairs)
+    return store.create(catalog.game, intros | mains, pairs, recipe, per_job,
                         name=f'一键混剪 {len(pairs)} 条')
 
 

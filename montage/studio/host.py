@@ -71,6 +71,8 @@ class Workspace:
 
     def action(self, route, data):
         jobs = self.jobs
+        if route == 'covers':
+            return self.catalog.covers.get(data['keys'])
         if route == 'state':
             with jobs.lock:
                 return jobs.state.copy()

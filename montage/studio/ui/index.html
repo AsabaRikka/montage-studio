@@ -6,6 +6,7 @@
 <title>混剪工坊</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/mix/studio.css">
+<link rel="stylesheet" href="/naming.css">
 <script type="module" src="/mix/app.js"></script>
 </head>
 <body>
@@ -76,10 +77,12 @@
   <footer>
     <div class="save"><div class="small">保存位置</div>
       <button class="quiet" id="destination"><i>&#xe8b7;</i><span></span><i>&#xe70d;</i></button>
+      <output id="ruleSummary" hidden></output>
     </div>
     <div class="summary"><div id="equation">已选 0 条前贴 × 0 条主视频</div>
       <div class="count">生成 <input type="number" id="count" min="1" value="0" aria-label="生成条数"> 条<button id="all" class="quiet">全部</button></div>
     </div>
+    <button id="rename" aria-haspopup="dialog" aria-label="自动重命名"><i aria-hidden="true">&#xe70f;</i><span>自动重命名</span></button>
     <button id="start" class="primary" disabled><i>&#xe768;</i><span>开始混剪</span></button>
   </footer>
 </main>

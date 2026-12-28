@@ -119,6 +119,7 @@ def normalize_records(records, target):
 
 class CloudLibrary:
     def __init__(self, folder=None):
+        self.cover_client = None
         self.folder = Path(folder or data_dir()/'cloud')
         self.folder.mkdir(parents=True, exist_ok=True)
         self.config = load_json(self.folder/'config.json', dict(url=DEFAULT_URL, profile='', access_mode='public'))
@@ -149,6 +150,8 @@ class CloudLibrary:
                            items=normalize_records(rows, target), cache=self.library.get('cache', {}),
                            records=len(rows), refreshed=time.strftime('%Y-%m-%d %H:%M:%S'))
             write_json(self.folder/'library.json', catalog)
+            client.stop = None
+            self.cover_client = client
             self.library = catalog
             return catalog
         cli = self.cli()
@@ -183,6 +186,7 @@ class CloudLibrary:
         catalog = dict(target=target, source_url=self.config['url'], access_mode='account', items=items, cache=self.library.get('cache', {}), records=len(records),
                        refreshed=time.strftime('%Y-%m-%d %H:%M:%S'))
         write_json(self.folder/'library.json', catalog)
+        self.cover_client = None
         self.library = catalog
         return catalog
 

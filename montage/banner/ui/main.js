@@ -10,6 +10,7 @@ function summary(){
   $('equation').textContent=state.videos.length+' 条视频 · '+state.cards.length+' 款横幅 · 预计 '+n+' 条';
   $('exportLabel').textContent=running?'查看导出进度':n?'导出 '+n+' 条视频':'导出视频';
   $('export').disabled=!running&&state.loading;
+  $('rename').disabled=running;
 }
 
 function progress(status){

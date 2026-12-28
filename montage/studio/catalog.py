@@ -5,6 +5,7 @@ from pathlib import Path
 from threading import Lock, RLock
 from uuid import uuid4
 
+from montage.cloud.covers import Covers
 from montage.cloud.library import CloudLibrary, VIDEO_EXTENSIONS
 from montage.editing.process import probe
 from montage.history.store import Store, identity
@@ -23,6 +24,7 @@ class Catalog:
         except (ValueError, OSError) as exc:
             self.cloud_error = str(exc)
             self.cloud = None
+        self.covers = Covers(self.cloud)
         self.session_file = root/'session.json'
         self.session = json.loads(self.session_file.read_text('utf8')) if self.session_file.exists() else {}
         self.game = self.session.get('game', '').strip() or '默认游戏'
@@ -73,6 +75,7 @@ class Catalog:
                 if asset:
                     cached_keys.add(asset['id'])
                 items.append(dict(key=entry['key'], role='a', name=entry['name'], cloud=True,
+                                  cover=not asset and self.covers.available(),
                                   file=self.handle(asset['path'], asset) if asset else '',
                                   duration=asset.get('duration') if asset else None,
                                   size=entry.get('size', 0), creator=entry.get('creator', ''),

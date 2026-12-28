@@ -108,13 +108,6 @@ input#px{width:72px;text-align:center;color:white;height:31px;padding:0}
 #height{margin:18px 0 12px}
 #heightInfo{max-width:65%}
 #equation{margin:16px 0 4px;color:var(--lime)}
-#ruleSummary,#rulePreview{display:block;overflow-wrap:anywhere;line-height:1.7;margin-top:6px}
-#ruleSummary{color:var(--lime)}
-#rulePreview{color:white;font-size:14px}
-#ruleForm .pair input{margin-top:6px}
-#ruleForm .example{margin:12px 0 20px;padding:12px;background:var(--input);border-radius:var(--radius)}
-#ruleForm .quiet{padding:0 3px}
-#ruleError{color:#ffb49f}
 dialog{width:min(450px,90vw);padding:22px;background:#212429;border:1px solid #44474c;border-radius:14px;color:white}
 dialog::backdrop{background:#07080abf}
 dialog p,pre{font-size:13px;line-height:1.7;overflow-wrap:anywhere}

@@ -1,4 +1,6 @@
 import {$,api,el,btn,meta,note,preview,state} from './common.js';
+import {observeCover,resetCovers} from './covers.js';
+import {initNaming,exportRule} from '/naming.js';
 
 const roleIds=['a','b'];
 const panel=(role,sel)=>$(role).querySelector(sel);
@@ -12,6 +14,7 @@ export function controls(){
   count.max=Math.min(total,100000);
   if(auto||+count.value>total)count.value=count.max;
   count.disabled=!total||state.busy;
+  $('rename').disabled=state.busy;
   $('all').disabled=count.disabled;
   $('start').disabled=state.busy||!total||!count.value||!count.validity.valid;
   $('start').querySelector('span').textContent=total?'混剪 '+(count.value||0)+' 条':'开始混剪';
@@ -50,6 +53,7 @@ function draw(role){
   panel(role,'.tools').hidden=empty;
   if(role==='a')$('connect').hidden=empty;
   else panel('b','.add').hidden=empty;
+  if(role==='a')resetCovers();
   list.replaceChildren();
   if(!visible.length&&!empty)list.append(el('p','没有匹配结果，试试其他关键词。'));
   for(const x of visible){
@@ -70,12 +74,13 @@ function draw(role){
     },'thumb');
     thumb.title=x.file?'预览视频':'下载并预览';
     thumb.setAttribute('aria-label',thumb.title);
-    if(x.file&&!x.missing){
+    if((x.file&&!x.missing)||x.cover){
       const image=el('img');
       image.loading='lazy';
       image.onerror=()=>image.remove();
       image.alt='';
-      image.src='/thumb/'+x.file;
+      if(x.cover)observeCover(image,x.key);
+      else image.src='/thumb/'+x.file;
       thumb.append(image);
     }
     thumb.append(el('i',x.file?'\ue768':'\ue753'));
@@ -150,6 +155,7 @@ function pick(role,kind='files'){
   });
 }
 export function setup(){
+  initNaming('混剪');
   for(const role of roleIds){
     panel(role,'.add').onclick=()=>pick(role);
     panel(role,'input[type=search]').oninput=()=>{draw(role);controls()};
@@ -191,7 +197,7 @@ export function setup(){
   $('all').onclick=()=>{auto=true;controls()};
   $('start').onclick=()=>{
     if(+count.value>50&&!confirm('本次将生成 '+count.value+' 条成片，确认开始？'))return;
-    state.start({a:[...state.selected.a],b:[...state.selected.b],
+    state.start({a:[...state.selected.a],b:[...state.selected.b],naming:exportRule(),
                  count:auto&&state.selected.a.size*state.selected.b.size<=100000?null:+count.value});
   };
 }

@@ -43,6 +43,19 @@ def exercise(page, data, output, pid):
     q('#a .thumb').click()
     expect(q('#preview video')).to_have_js_property('videoHeight',640)
     q('#preview button').click()
+    expect(q('footer #rename')).to_be_visible()
+    q('#rename').click()
+    q('#game').fill('守桥测试')
+    q('#content').fill('桥面战机')
+    q('#author').fill('剪辑甲')
+    q('#stamp').fill('260230')
+    q('#ruleApply').click()
+    expect(q('#ruleError')).to_contain_text('日期不存在')
+    q('#stamp').fill('261228')
+    expect(q('#rulePreview')).to_have_text('守桥测试-展示-桥面战机-混剪1-剪辑甲-261228.mp4')
+    page.screenshot(path=output/'naming.png')
+    q('#ruleApply').click()
+    expect(q('#rename')).to_contain_text('已启用')
     page.screenshot(path=output/'selected.png')
     q('#start').click()
     expect(q('#message')).to_have_text('混剪完成，已保存 1 条成片',timeout=90000)
@@ -53,6 +66,12 @@ def exercise(page, data, output, pid):
     expect(f.locator('#gallery .card')).to_have_count(12)
     expect(f.locator('#quit')).to_be_hidden()
     expect(f.locator('#overlay')).to_be_visible()
+    expect(f.locator('header #rename span')).to_have_text('自动重命名')
+    f.locator('#rename').click()
+    for field,value in [('game','守桥测试'),('content','横幅测试'),('author','剪辑乙'),('stamp','261228')]:
+        f.locator('#'+field).fill(value)
+    f.locator('#ruleApply').click()
+    expect(f.locator('#ruleSummary')).to_have_text('守桥测试-展示-横幅测试-横幅1-剪辑乙-261228.mp4')
     f.locator('#play').click()
     expect(f.locator('#video')).to_have_js_property('paused',False)
     page.screenshot(path=output/'embedded.png')
@@ -67,6 +86,10 @@ def exercise(page, data, output, pid):
     expect(f.locator('#count')).to_have_text('2', timeout=20000)
     q('[data-view="mix"]').click()
     q('#dismiss').click()
+    expect(q('#ruleSummary')).to_have_text('守桥测试-展示-桥面战机-混剪1-剪辑甲-261228.mp4')
+    q('#rename').click()
+    q('#ruleOff').click()
+    expect(q('#ruleSummary')).to_be_hidden()
     q('#start').click()
     expect(q('#message')).to_have_text('混剪完成，已保存 1 条成片',timeout=90000)
     q('[data-view="records"]').click()
@@ -118,6 +141,8 @@ def run(folder, exe):
         db.close()
     paths=list((folder/'outputs').rglob('*.mp4'))
     assert len(paths)==3
+    assert {path.name for path in paths}=={'守桥测试-展示-桥面战机-混剪1-剪辑甲-261228.mp4',
+        '守桥测试-展示-横幅测试-横幅1-剪辑乙-261228.mp4','主视频 B_前贴测试 · 蓝色场景.mp4'}
     for path in paths:
         subprocess.run([binary('ffmpeg'),'-v','error','-xerror','-i',path,'-f','null','-'],check=True)
     result=dict(passed=True,outputs=len(paths),repeated=2,embedded=True,synthetic_cache=True,native_picker=True,

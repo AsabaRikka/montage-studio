@@ -97,6 +97,23 @@ def test_large_selection_excludes_only_reservations(tmp_path, monkeypatch):
         assert len(pairs)==20 and reserved not in pairs
 
 
+def test_numbered_names_survive_reopen_and_validate_before_fetch(tmp_path):
+    catalog = Catalog(tmp_path)
+    data = dict(a=['a'], b=['b','c'])
+    catalog.add('a',[local_item(tmp_path,'a')])
+    catalog.add('b',[local_item(tmp_path,'b'),local_item(tmp_path,'c')])
+    rule = dict(game='守桥',content='测试',stamp='261228',author='甲')
+    with closing(Store(tmp_path)) as store:
+        for bad in (dict(game='../路径'),dict(stamp='260230'),dict(author=' ')):
+            with pytest.raises(ValueError):
+                create_mix(store,catalog,dict(a=['unknown'],naming=rule | bad),Event(),lambda _:None)
+        assert not store.batches()
+        bid = create_mix(store,catalog,dict(data,naming=rule),Event(),lambda _:None)
+    with closing(Store(tmp_path)) as reopened:
+        names = [job['settings']['output_name'] for job in reopened.jobs(bid)]
+        assert names == [f'守桥-展示-测试-混剪{i}-甲-261228.mp4' for i in (1,2)]
+
+
 def test_loopback_boundaries_and_embedded_editor(tmp_path):
     with serve(tmp_path) as url:
         address = url.split('/')[2]

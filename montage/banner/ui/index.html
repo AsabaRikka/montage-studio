@@ -6,6 +6,7 @@
 <title>混剪工坊 · 批量换横幅</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="/naming.css">
 <script type="module" src="main.js"></script>
 </head>
 <body>
@@ -14,6 +15,7 @@
   <span class="local">混剪工坊 · 本机处理</span>
   <div class="grow"></div>
   <button class="quiet" id="folder"><i>&#xe8b7;</i>输出目录</button>
+  <button id="rename" aria-haspopup="dialog" aria-label="自动重命名"><i aria-hidden="true">&#xe70f;</i><span>自动重命名</span></button>
   <button class="primary" id="export"><i>&#xe898;</i><span id="exportLabel">导出视频</span></button>
   <button class="quiet" title="退出工具并清理临时视频" id="quit" aria-label="退出工具"><i>&#xe7e8;</i></button>
 </header>
@@ -96,7 +98,7 @@
     <div class="row"><small id="heightInfo"></small><button class="text" id="sync">比例应用到全部</button></div>
   </section>
   <section id="batch">
-    <div class="row"><h2>批量设置</h2><button class="text" id="rename">自动重命名</button></div>
+    <h2>批量设置</h2>
     <output id="ruleSummary" hidden></output>
     <label for="mode">横幅分配</label>
     <select id="mode"><option value="all">每条视频 × 所选横幅</option><option value="cycle">按顺序轮换，每条导出一版</option></select>
@@ -107,28 +109,6 @@
 </main>
 <input type="file" id="videos" accept="video/*,.mkv,.avi,.flv,.ts" multiple hidden>
 <input type="file" id="images" accept="image/jpeg,image/png,image/webp" multiple hidden>
-<dialog id="ruleBox" aria-labelledby="ruleTitle">
-  <form id="ruleForm">
-    <div class="row"><h2 id="ruleTitle">自动重命名</h2><button type="button" id="ruleClose" class="quiet" aria-label="取消修改"><i>&#xe711;</i></button></div>
-    <label for="game">玩法名称</label>
-    <input id="game" maxlength="40" required placeholder="例如 僵尸新娘">
-    <label for="content">素材内容</label>
-    <input id="content" maxlength="40" required placeholder="例如 桥面战机">
-    <div class="pair">
-      <label>名字<input id="author" maxlength="40" required placeholder="填写名字"></label>
-      <label>日期 <small>留空取导出当天</small><input id="stamp" inputmode="numeric" maxlength="6"></label>
-    </div>
-    <div class="example">
-      <small>首条文件名 · 每批按成片顺序从 1 编号</small>
-      <output id="rulePreview"></output>
-    </div>
-    <p id="ruleError" role="alert" hidden></p>
-    <div class="row">
-      <button type="button" id="ruleOff" class="quiet">恢复默认命名</button>
-      <button class="primary" type="submit" id="ruleApply">应用规则</button>
-    </div>
-  </form>
-</dialog>
 <dialog id="job">
   <div class="row"><h2 id="jobTitle">正在导出</h2><button class="quiet" id="close" aria-label="关闭进度"><i>&#xe711;</i></button></div>
   <p id="now"></p><progress id="progress" max="1" value="0"></progress>

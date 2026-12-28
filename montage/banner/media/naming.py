@@ -37,5 +37,6 @@ class ExportRule:
             raise ValueError('日期不存在，请检查年月日') from exc
         return cls(*fields,stamp)
 
-    def filename(self, number):
-        return f'{self.game}-展示-{self.content}-横幅{number}-{self.author}-{self.stamp}.mp4'
+    def filename(self, number, *, mix=False):
+        kind = '混剪' if mix else '横幅'
+        return f'{self.game}-展示-{self.content}-{kind}{number}-{self.author}-{self.stamp}.mp4'
