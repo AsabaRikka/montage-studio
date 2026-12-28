@@ -1,5 +1,11 @@
 # 测试分级
 
+## V2.2 工作台
+
+- 在工程根目录使用隔离的 TEMP、TMP、MONTAGE_DATA_DIR。先跑 `python -B scripts/check_structure.py` 和 `python -B -m pytest -q`。tests/studio/test_v22.py 覆盖规则校验、模板增删、输出尺寸与第 51 条任务翻页。
+- `python -B tests/studio/v22_smoke.py 新目录名 release/LAN-2.2.0/MontageStudio/StudioCore/MontageStudio.exe` 使用测试服务、Chrome 和合成片，目录名必须未使用。省略最后一个参数可测源码。检查保存模板后重载页面，混剪、横幅和批量复用模板，九个标签切换、两份输出、队列回看、字段增减排序和分隔符。对四条成片逐一检查文件名、宽高、音轨并完整解码。
+- 另跑原有工作台、横幅、批量、历史和一键兼容性测试。查看打包版截图、抽帧并试听。增量升级只使用本机回环和可丢弃副本。
+
 ## V2.1 批量处理
 
 - `python -B -m pytest -q tests/batch` 使用本地合成视频、音频、图片和字幕，覆盖复合效果、时间与音轨、静音区间、并行、取消、无覆盖导出、预览隔离、字幕和封面。不要使用真实业务目录。

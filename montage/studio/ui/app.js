@@ -1,5 +1,6 @@
 import {$,api,el,btn,meta,note,preview,state} from './common.js';
 import {load,controls,setup} from './sources.js';
+import {showQueue} from './queue.js';
 
 const editor=$('editor');
 let ready=false, pendingTicket='', screen='mix';
@@ -77,6 +78,7 @@ async function historyList(){
   }
 }
 function display(job){
+  showQueue(job);
   const active=job.active;
   state.showProgress=true;
   $('running').hidden=screen!=='mix';

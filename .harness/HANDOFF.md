@@ -1,16 +1,16 @@
-## V2.1 本机批量处理（2026-12-28）
+## V2.2 工作台交接（2026-12-28）
 
-目标是把本机 CR VideoMate 1.7.5.1 的视频操作放进现有 Web 工作台，保留一键混剪的原声和简单流程。master 验证基线 0db2f56，开工时无工作区或暂存区差异。本次差异为版本、主工作台入口、独立批量模块、测试和文档。
+目标为浅色极简界面、右侧任务队列、明确的输出尺寸、可保存六字段命名模板、批量左预览中操作右队列。master 基线 e96442d，开工时工作区和索引干净，无用户改动待保护。本次差异为工作台、共享命名与尺寸、签名发行物版本及品牌、测试和说明。数据库结构和更新协议不变。
 
 ### 已完成
 
-- 查阅本机九个标签、空队列右键菜单、选项和更多效果，对照作者公开说明。组合编辑和 16 个快捷工具见 [批量处理说明](../docs/BATCH.md)。本机选片、预览、按份导出与处理记录使用独立会话。保留历史、原包与签名更新协议。
-- Python 编译、node --check、python -B scripts/check_structure.py 通过。160 个文件，最长 286 行，0 警告和错误。python -B -m pytest -q 通过 74 项，见 logs/regression21all.log。最初的循环输入叠加片尾卡住问题已修复并复验。
-- tests/batch/smoke.py 通过源码 Edge 与打包 Chrome 检查，见 test_results/batch21_edge 与 test_results/lan21_batch。实际原生选片、右键、框选、预览、并行导出、错误提示、6 条视频完整解码通过。另测 43 种转场、离线识别、NVIDIA 编码，见 logs/matrix21.log 与 logs/voice21.log。已查看合成画面和试听语音、转场测试音。
-- PyInstaller 新目录构建，scripts/package_lan.py 本机签名。新包一键、成片记录、横幅和工作台通过，见 logs/audit21.log。scripts/verify_lan.py 通过签名异常、下载截断、离线回退。增量和包校验详见 ../docs/DELIVERY.md。
+- 入口为 release/LAN-2.2.0/MontageStudio/MontageStudio.exe。发布包及回环增量记录见 ../docs/DELIVERY.md。操作说明见 ../docs/使用说明.md。旧版和历史发行物保留。
+- Python 编译、node --check 和 python -B scripts/check_structure.py 通过，171 个文件，最长 286 行，零警告和错误。python -B -m pytest -q 通过 85 项，见 logs/reg22final.log。
+- tests/studio/v22_smoke.py 覆盖模板保存、重载复用、字段重排、九个标签、右侧队列回看与四条真实合成片完整解码。打包版证据在 test_results/lan22_v22。跨进程读回模板成功，已查看横幅抽帧并试听原声测试音。源码批量 Edge、打包 Chrome、原生窗口选片与批量六条成片检查通过。
+- 本机构建使用 PyInstaller 新目录和 scripts/package_lan.py。打包的一键、历史、横幅与工作台通过，见 logs/audit22.log。scripts/verify_lan.py 通过异常签名、截断与离线回退。
 
-### 未完成与限制
+### 限制和待办
 
-- 未确认有素材时才可用的原软件菜单、注册版及所有子设置。未复刻同名覆盖和按帧插封面。预设位置需按画面校正。语音转字幕有同音字错误，须人工校对。批量页记录仅当前会话有效。
-- 构建仍提示可选 ONNX、SciPy、pycparser、TBB 警告。未测 Intel、AMD 编码、真实长片、第二台电脑或多人并发升级。飞书账号缩略图和旧版启动器图标限制仍在。未操作真实业务数据，未发布 57，未推送 Git。
-- 下一条安全检查为 `python -B scripts/check_structure.py`，预期 160 个文件、0 警告、0 错误。
+- 未操作公司数据、未发布 57、未推送远程。外层老启动器图标在增量升级时保持原样。未验证第二台电脑、真实长片、Intel 或 AMD 编码及多人并发更新。仍有 ONNX、SciPy、pycparser、TBB 可选构建警告。
+- 批量处理按会话管理，横幅裁切可能影响标题。原软件注册功能、非空菜单与部分子设置未核实，同名覆盖与插帧封面等差异见 ../docs/BATCH.md。账号模式封面、离线字幕同音字等既有限制仍在。
+- 下一条安全验证命令为 `python -B scripts/check_structure.py`，预期 171 个文件，0 警告，0 错误。

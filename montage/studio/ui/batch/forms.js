@@ -75,7 +75,10 @@ export function changed(node){
 export function recipe(panel){
   if(document.body.classList.contains('reading'))throw Error('请等待文件读入完成');
   const options={},assets={};
-  for(const a of panel.querySelectorAll('[data-key]'))options[a.id]=value(a);
+  for(const a of panel.querySelectorAll('[data-key]')){
+    const group=a.closest('.adjust');
+    if(!group||group.firstChild.querySelector('input').checked)options[a.id]=value(a);
+  }
   for(const a of panel.querySelectorAll('[data-role]'))if(a.keys?.length)assets[a.dataset.role]=a.keys;
   return {options,assets};
 }

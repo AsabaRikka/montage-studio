@@ -5,6 +5,8 @@ from random import Random
 from threading import Event, Lock, Thread
 
 from montage.banner.media.naming import ExportRule
+from montage.export.canvas import canvas
+from montage.export.service import job_output
 from montage.editing.process import Cancelled
 from montage.export.service import SETTINGS, run_batch
 from montage.history.store import Store
@@ -13,6 +15,7 @@ from montage.planning.rules import make_plan
 
 
 def create_mix(store, catalog, data, stop, notify):
+    size_options = canvas(data.get('canvas'))
     naming = ExportRule.parse(data['naming']) if data.get('naming') is not None else None
     intros = catalog.resolve('a', data['a'], stop, notify)
     mains = catalog.resolve('b', data['b'], stop, notify)
@@ -39,7 +42,7 @@ def create_mix(store, catalog, data, stop, notify):
                 break
     else:
         pairs = make_plan(list(intros), list(mains), count, 'random', excluded=excluded)
-    recipe = dict(SETTINGS, output=str(catalog.output),
+    recipe = dict(SETTINGS, **size_options, output=str(catalog.output),
                   subtitles=False, a_sound='original', b_sound='original', a_music='', b_music='')
     if stop.is_set():
         raise InterruptedError
@@ -127,6 +130,15 @@ class Jobs:
             self.update(phase='failed', message=str(exc)[:550] or type(exc).__name__)
         finally:
             self.update(active=False)
+
+    def queue(self,offset):
+        bid = self.state.get('bid')
+        if not bid:
+            return []
+        with closing(Store(self.catalog.folder)) as store:
+            batch = store.batch(bid)
+            return [dict(number=j['number'],status=j['status'],error=j['error'][-300:] if j['error'] else '',
+                         name=job_output(batch,j).name) for j in store.jobs(bid,limit=50,offset=offset)]
 
     def history(self):
         with closing(Store(self.catalog.folder)) as store:

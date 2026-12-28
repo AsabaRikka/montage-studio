@@ -1,11 +1,13 @@
 import {$,api,el,btn,meta,note,preview,state} from './common.js';
 import {observeCover,resetCovers} from './covers.js';
 import {initNaming,exportRule} from '/naming.js';
+import {initCanvas,canvas} from '/canvas.js';
 
 const roleIds=['a','b'];
 const panel=(role,sel)=>$(role).querySelector(sel);
 const items=role=>state.items.filter(x=>x.role===role);
 const count=$('count');
+initCanvas('mix');
 let auto=true;
 
 export function controls(){
@@ -15,6 +17,8 @@ export function controls(){
   if(auto||+count.value>total)count.value=count.max;
   count.disabled=!total||state.busy;
   $('rename').disabled=state.busy;
+  $('canvasOptions').inert=state.busy;
+  if(!$('mixJobs').querySelector('.jobLine'))$('taskCount').textContent='预计 '+(count.value||0)+' 条';
   $('all').disabled=count.disabled;
   $('start').disabled=state.busy||!total||!count.value||!count.validity.valid;
   $('start').querySelector('span').textContent=total?'混剪 '+(count.value||0)+' 条':'开始混剪';
@@ -195,9 +199,9 @@ export function setup(){
   };
   count.oninput=()=>{auto=false;controls()};
   $('all').onclick=()=>{auto=true;controls()};
-  $('start').onclick=()=>{
+  $('start').onclick=async()=>{
     if(+count.value>50&&!confirm('本次将生成 '+count.value+' 条成片，确认开始？'))return;
-    state.start({a:[...state.selected.a],b:[...state.selected.b],naming:exportRule(),
+    state.start({a:[...state.selected.a],b:[...state.selected.b],naming:exportRule(),canvas:canvas(),
                  count:auto&&state.selected.a.size*state.selected.b.size<=100000?null:+count.value});
   };
 }

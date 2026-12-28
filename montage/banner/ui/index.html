@@ -7,6 +7,8 @@
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="stylesheet" href="studio.css">
 <link rel="stylesheet" href="/naming.css">
+<link rel="stylesheet" href="/paper.css">
+<link rel="stylesheet" href="/banner-paper.css">
 <script type="module" src="main.js"></script>
 </head>
 <body>
@@ -69,6 +71,11 @@
   </div>
 </article>
 <aside id="settings">
+  <section id="bannerOutput"><h2>输出设置</h2><div id="canvasOptions"></div>
+    <div class="row"><b>任务队列</b><small id="bannerCount">0 条</small></div>
+    <div id="bannerJobs"></div>
+    <div id="bannerLines"></div>
+  </section>
   <section>
     <div class="row"><h2>横幅编辑</h2><button class="text" id="save"><i>&#xe74e;</i>保存入库</button></div>
     <div id="fields">
@@ -103,7 +110,7 @@
     <label for="mode">横幅分配</label>
     <select id="mode"><option value="all">每条视频 × 所选横幅</option><option value="cycle">按顺序轮换，每条导出一版</option></select>
     <p id="equation"></p>
-    <small>MP4 · H.264 · 保留原尺寸和音轨</small>
+    <small>MP4 · H.264 · 保留音轨</small>
   </section>
 </aside>
 </main>

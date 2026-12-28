@@ -81,6 +81,7 @@ def exercise(pw,server,cases):
     p.click('#reset')
     assert 40<=int(p.locator('#px').input_value())<=44
     p.click('#rename')
+    p.click('#legacy')
     p.fill('#game','守桥测试')
     p.fill('#content','桥面战机')
     p.fill('#author','测试员')

@@ -651,13 +651,13 @@
   },
   {
     "path": "ui/logo.png",
-    "size": 16566,
-    "sha256": "672967ed3695e7482e3dedb8fa63bdd59f05f5dccee3d075a19aac0c59def0d2"
+    "size": 14512,
+    "sha256": "f9e65cd1d84da830ef4bef86677b47a22cf233903cb357a164a1effc42c326fa"
   },
   {
     "path": "ui/MontageStudio.ico",
-    "size": 19706,
-    "sha256": "47f50e331faeaf1b25866ed16d2ca58b708f2abc4e0636cf49ca78b67c7022fb"
+    "size": 17219,
+    "sha256": "2064b5f2a72110227b57b47c07b9f58d3885ed6110f33d57ba03ac957612c5fe"
   },
   {
     "path": "ui/tabler/adjustments-horizontal.svg",

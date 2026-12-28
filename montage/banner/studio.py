@@ -10,6 +10,8 @@ from .banners.render import normalize_picture, png, render, validate
 from .media.analyze import inspect_video, detect, frame
 from .media.export import Queue
 from .media.naming import ExportRule
+from montage.export.templates import templates
+from montage.export.canvas import canvas
 
 
 def integer(value, low, high):
@@ -111,6 +113,8 @@ class Studio:
                 return png(pic)
             h = height(info,data['height'])
             return self.image(pic.crop((0,0,info['w'],h)),data['name'])
+        if route=='templates':
+            return templates(self.library.parent,data)
         if route=='filename':
             return ExportRule.parse(data).filename(1)
         if route=='export':
@@ -127,7 +131,7 @@ class Studio:
                     tasks.append((info,card,h))
                     if len(tasks)>500:
                         raise ValueError('一次最多 500 条，请拆分导出')
-            self.queue.start(tasks, data.get('naming'))
+            self.queue.start(tasks, data.get('naming'),canvas(data.get('canvas')))
             return self.queue.snapshot()
         if route=='status':
             return self.queue.snapshot()

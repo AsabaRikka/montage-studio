@@ -162,7 +162,7 @@ def test_windows_brand_and_display_version(tmp_path):
                 with Image.open(BytesIO(data)) as image:
                     if name.endswith('.ico'):
                         assert {(16,16),(32,32),(48,48),(256,256)} <= image.ico.sizes()
-                    assert image.convert('RGB').getpixel((image.width//2, image.height//8)) == (193,243,106)
+                    assert image.convert('RGB').getpixel((image.width//2, image.height//8)) == (32,33,36)
             client.request('GET','/favicon.ico',headers={'Host':'example.invalid'})
             assert client.getresponse().status == 403
             client.request('POST','/mix/catalog',b'{}',{'Origin':url.rstrip('/'),'X-Studio':'local'})

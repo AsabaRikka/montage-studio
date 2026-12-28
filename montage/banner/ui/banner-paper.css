@@ -1,0 +1,26 @@
+header,.embedded header{background:white}
+.local:before{background:#727781}
+.logo{background:#202124;color:white}
+.segment .active,.card:hover,.clip,.clip.current,#add,#add:hover,#empty{color:var(--ink);background:#f1f2f4;border-color:var(--line)}
+.card.selected,.card.editing,.clip.current{background:#f2f3f5;border-color:#737983}
+.card .row,.clip span,.player button,input#px{color:#26282c}
+#gallery{scrollbar-color:#ddd transparent}
+#sources,#settings,#library{background:white}
+#stage{background:radial-gradient(#e0e1e4 .8px,transparent .9px) 0 0/14px 14px,#f6f7f8}
+#screen{box-shadow:0 4px 16px #10182819}
+#empty{border-color:#d1d4d8}
+#settings section{padding:13px 16px}
+#bannerOutput #canvasOptions{margin:10px 0 12px}
+#bannerJobs{font-size:12px;overflow-wrap:anywhere;color:var(--soft)}
+#settings input[type=color]{background:#fff;border-color:#ddd}
+#settings input:not([type=color],[type=range]),#settings select{background:white;height:34px}
+#settings .pair{gap:8px}
+#settings label{margin-top:9px}
+#settings #canvasOptions label{margin:0}
+#settings #canvasOptions #fitRow{display:flex;align-items:center;gap:12px;white-space:nowrap}
+#settings #canvasOptions #fit{flex:1}
+#ruleSummary{white-space:normal}
+#bannerLines{max-height:104px;overflow:auto}
+#bannerLines div{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:12px}
+#bannerLines span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bannerLines small{color:#646971;font-size:12px}

@@ -13,6 +13,7 @@ from montage.server.media import VIDEO_TYPES,AUDIO_TYPES,UploadProbe
 from .options import parse
 from .effects import ANCHORS
 from .render import render
+from montage.export.templates import Pattern
 from .tools import TOOLS, EXT, GROUP, TRANSITIONS, run_tool
 
 IMAGES = {'png','jpg','jpeg','webp','bmp'}
@@ -137,8 +138,13 @@ class Batch:
                 workers = 1
             if data['options'].get('transition','none') not in ['none',*TRANSITIONS]:
                 raise ValueError('无效转场')
+            data['pattern'] = Pattern.parse(data['naming']) if data.get('naming') else None
             tasks = [(group,i) for group in groups.values() for i in range(count)]
             rows = [dict(key=g[0],name=self.files[g[0]][3],status='等待中') for g,_ in tasks]
+            for number,row in enumerate(rows,1):
+                row['number'] = number
+                if data['pattern']:
+                    row['target'] = data['pattern'].filename(number)[:-4]
             self.state = dict(active=True,rows=rows)
             self.stop.clear()
             self.worker = Thread(target=self.work,args=(tasks,data,mode,workers))
@@ -225,7 +231,7 @@ class Batch:
             names = []
             for i,p in enumerate(products):
                 stem = Path(row['name']).stem.replace(o['strip'],'').strip(' .') or '视频'
-                base = uuid4().hex if preview else stem[:100]+'_处理'
+                base = uuid4().hex if preview else row.get('target',stem[:100]+'_处理')
                 if mode=='split':
                     base += f'_{i+1:03}'
                 n = 1

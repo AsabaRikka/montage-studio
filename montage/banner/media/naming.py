@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from datetime import date, datetime
 import re
+from montage.export.templates import Pattern
 
 
 @dataclass(frozen=True)
@@ -15,6 +16,8 @@ class ExportRule:
     def parse(cls, data):
         if not isinstance(data, dict):
             raise ValueError('请填写自动重命名规则')
+        if 'fields' in data:
+            return Pattern.parse(data)
         fields = []
         for key, label in [('game','玩法名称'),('content','素材内容'),('author','名字')]:
             raw = data.get(key)

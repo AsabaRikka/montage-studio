@@ -79,6 +79,8 @@ class Workspace:
             return self.batch.action(route[6:],data,pick)
         if route == 'covers':
             return self.catalog.covers.get(data['keys'])
+        if route == 'queue':
+            return jobs.queue(max(0,int(data.get('offset',0))))
         if route == 'state':
             with jobs.lock:
                 return jobs.state.copy()

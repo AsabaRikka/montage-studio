@@ -1,0 +1,55 @@
+header{height:60px;padding:0 24px;border-color:var(--line)}
+.brand{font-size:17px;letter-spacing:0}
+.brand img{width:29px;height:29px}
+nav{gap:4px}
+nav button{height:36px;padding:0 15px;font-size:14px;border-radius:9px;font-weight:500}
+nav button.active{background:#eff0f2;color:#161718;font-weight:600}
+nav button.active:after{display:none}
+.status small{border-color:var(--line)}
+.status span:before{background:#787e88}
+main,#records,iframe{height:calc(100dvh - 60px)}
+.panels{grid-template-columns:repeat(2,minmax(0,1fr)) clamp(255px,22vw,350px);gap:14px;padding:18px}
+article{border-radius:12px;padding:0 16px}
+.heading{min-height:62px;gap:8px}
+.heading b{color:#7d828a;font-size:13px;letter-spacing:0}
+.heading h1{font-size:16px}
+.heading .chosen,.note,.small{font-size:12px}
+.search input{color:#202124}
+.search:focus-within{border-color:#7a828e}
+.empty{background:#fbfbfc;border-color:#d7d9dc;gap:9px}
+.empty svg{width:100px}
+.empty svg rect{stroke:#aeb3ba;fill:#f2f3f5}
+.empty svg path[stroke]{stroke:#737983}
+.empty svg path[fill]:not([fill=none]),.empty svg circle{fill:#43474f}
+#b .empty svg path:last-child{stroke:#fff}
+.empty h2{font-size:16px}
+article.drag,.row:has(input:checked){background:#f0f3f7;border-color:#a4afbe}
+label.row{background:#fafafa}
+label.row:hover,.row:hover{background:#f5f6f7}
+.thumb i{color:white}
+#destination,.meta strong{color:#242528}
+#pending .row{background:#f0f1f3}
+aside{background:#fff;border-color:var(--line)}
+#mixRight{overflow:auto}
+#mixRight .heading{justify-content:space-between;flex:none}
+#mixRight #canvasOptions{padding-bottom:16px;border-bottom:1px solid var(--line)}
+#mixJobs{overflow:auto;min-height:72px;flex:1;margin-bottom:8px}
+#mixJobs p{font-size:13px;padding:18px 12px;text-align:center;background:#f8f9fa;border-radius:8px}
+.jobLine,#mixPage{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line)}
+#mixPage{justify-content:space-between}
+#mixPage button{height:29px;padding:0 8px}
+footer{padding:12px 20px}
+#start,footer #rename{height:43px;font-size:14px;min-width:0;padding:0 20px}
+#start{min-width:145px}
+@media(max-width:1190px){.panels{padding:10px;gap:9px}article{padding:0 11px}.heading button,.tools button{padding:0 7px}
+ .heading i,.tools i{display:none}.heading{gap:6px}.heading b{display:none}.heading button{font-size:12px}.search{margin:0}
+ .tools{gap:2px;flex-wrap:wrap}.search{flex-basis:100%;margin-bottom:5px}.heading h1{font-size:15px}
+ .tools .add{margin-left:auto}#folder{margin-left:auto}#mixRight{padding:0 12px}
+ nav{gap:0}nav button{padding:0 9px}.empty h2{font-size:15px}.empty p{font-size:12px}}
+@media(max-width:1000px){.panels{grid-template-columns:repeat(2,minmax(0,1fr)) 220px}
+ .heading .chosen{font-size:11px}#mixRight #canvasOptions{gap:6px}
+ #mixRight #canvasOptions label{flex-basis:100%}footer{padding:10px;gap:9px}
+ #start,footer #rename{padding:0 12px}.status{display:none}}
+@media(max-width:830px){main{height:auto}.panels{grid-template-columns:1fr}#mixRight{min-height:300px}
+ .search{flex:1}header{padding:0 9px}nav button{padding:0 6px}}
+@media(max-width:640px){.brand{font-size:0;gap:0}nav i{display:none}nav button{font-size:12px}}

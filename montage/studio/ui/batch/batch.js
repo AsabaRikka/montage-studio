@@ -2,6 +2,9 @@ import {$,api,el,btn,note,meta} from '../common.js';
 import {setup} from './editor.js';
 import {tools} from './quick.js';
 import {recipe} from './forms.js';
+import {initNaming,exportRule} from '/naming.js';
+import {initCanvas,canvas} from '/canvas.js';
+import {initQueue,refreshQueue,showJobs} from './queue.js';
 
 const call=(action,data)=>api('batch/'+action,data);
 const video=document.querySelector('video'),screen=$('screen');
@@ -15,7 +18,10 @@ function controls(){
   for(const id of ['folder','add','clear','browse','path','copies'])$(id).disabled=busy||reading;
   $('settingsPanel').inert=busy||reading;
   document.body.classList.toggle('busy',busy);
-  $('total').textContent=queue.length+' 条';
+  refreshQueue(queue.length);
+  $('outputBlock').inert=busy||reading;
+  $('rename').disabled=busy||reading;
+  $('original').hidden=!selected||mode==='photo';
   $('empty').hidden=!!queue.length;
   $('stage').hidden=$('player').hidden=!queue.length||mode==='photo';
 }
@@ -55,7 +61,8 @@ function menu(e,item,i){
     }
     m.append(btn('横竖互转',()=>{
       switchTo('edit');
-      document.querySelector('[data-preset="'+(item.width>item.height?'portrait':'landscape')+'"]').click();
+      $('aspect').value=item.width>item.height?'9:16':'16:9';
+      $('aspect').onchange();$('fit').value='blur';
     }));
   }
   m.style.left=Math.min(e.clientX,innerWidth-m.offsetWidth-5)+'px';
@@ -84,6 +91,7 @@ function paint(){
 function path(folder){$('path').textContent=folder;$('path').title=folder}
 async function add(files,kind){
   if(busy||reading)return;
+  if(kind!=='output')$('inputsView').click();
   reading=true;controls();const errors=[];
   try{
     const role=mode==='photo'?'photo':'main';
@@ -110,7 +118,7 @@ $('add').onclick=$('browse').onclick=()=>desktop&&mode!=='photo'?add([],'files')
 $('files').onchange=e=>{add([...e.target.files]);e.target.value=''};
 window.ondragover=e=>e.preventDefault();
 window.ondrop=e=>{e.preventDefault();add([...e.dataTransfer.files])};
-$('clear').onclick=()=>{queue=[];selected=null;original();paint()};
+$('clear').onclick=()=>{queue=[];selected=null;showJobs([],play,true);original();paint()};
 $('original').onclick=original;
 function switchTo(next){
   if(queue.length&&(mode==='photo')!==(next==='photo')){note('请先清空队列，再切换图片和视频');return false}
@@ -118,6 +126,7 @@ function switchTo(next){
   mode=next;
   const edit=mode==='edit',photo=mode==='photo';
   $('editPanel').hidden=!edit;$('quickPanel').hidden=edit;
+  $('outputBlock').hidden=!edit;
   $('edit').classList.toggle('active',edit);$('quick').classList.toggle('active',!edit);
   $('files').accept=photo?'image/*':'video/*';$('folder').hidden=photo||!desktop;
   $('add').textContent=photo?'＋ 添加图片':'＋ 添加视频';$('hint').textContent=photo?'拖入图片':'拖入要处理的视频';
@@ -162,7 +171,7 @@ screen.onpointerdown=e=>{
   };
 };
 $('reset').onclick=()=>{
-  if(mode==='edit')setup(draw,state.anchors);else $('choices').querySelector('.active').click();
+  if(mode==='edit'){setup(draw,state.anchors);initCanvas('batch')}else $('choices').querySelector('.active').click();
   $('copies').value=1;seed=Date.now();original();
 };
 function report(rows){
@@ -174,6 +183,11 @@ $('log').onclick=()=>$('report').showModal();$('close').onclick=()=>$('report').
 async function run(preview){
   if(busy||reading||!selected)return;
   const data=recipe($(mode==='edit'?'editPanel':'quickPanel'));
+  if(mode==='edit'){
+    const size=canvas();
+    if(size)Object.assign(data.options,size,{resize:true});
+  }
+  if(!preview)data.naming=exportRule();
   const copies=preview?1:Number($('copies').value);
   if(!Number.isInteger(copies)||copies<1||copies>100)return note('请填写 1–100 的整数',true);
   const keys=(preview?[selected]:queue.filter(x=>!data.options.skipDone||!x.done)).map(x=>x.key);
@@ -183,8 +197,10 @@ async function run(preview){
   try{
     await call('start',{...data,keys,copies,mode,preview,seed});
     if(!preview)for(const item of queue)if(keys.includes(item.key))Object.assign(item,{status:'等待中',play:null,error:null});
+    let initial=true;
     while(true){
       const {rows,active}=await call('state');
+      if(!preview){showJobs(rows,play,initial);initial=false}
       const done=rows.filter(r=>r.status==='已完成').length;
       const failed=rows.filter(r=>r.error);
       const current=rows.find(r=>r.status==='处理中'||r.status.endsWith('%'));
@@ -215,4 +231,5 @@ async function run(preview){
 $('run').onclick=()=>run(false);$('previewBtn').onclick=()=>run(true);
 $('cancel').onclick=()=>call('stop');
 const state=await call('state');desktop=state.desktop;
+initCanvas('batch');initNaming('批量处理');initQueue(()=>queue.length);
 path(state.folder);setup(draw,state.anchors);tools(state.transitions,switchTo);switchTo('edit');

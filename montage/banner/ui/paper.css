@@ -1,0 +1,30 @@
+/* Common light theme for the three production surfaces. */
+:root{color-scheme:light;--base:#f7f7f8;--panel:white;--input:#f7f8f9;--line:#e4e5e7;--soft:#666b73;--lime:#222326;--ink:#202124}
+body{color:var(--ink);font:14px/1.55 'Segoe UI','Microsoft YaHei UI',sans-serif;-webkit-font-smoothing:antialiased}
+*{scrollbar-width:thin;scrollbar-color:#d5d6d9 transparent}
+button,select,input,textarea{border:1px solid #dadce0;background:white;color:var(--ink);border-radius:8px}
+button{font-weight:500;font-size:13px}
+button:hover:enabled,button.quiet:hover:enabled,button.text:hover:enabled,nav button:hover:enabled,.segment button:hover:enabled{color:#111;background:#f0f1f3;border-color:#cdd0d4}
+button.primary,button.primary:enabled:hover{background:#1d1e20;color:white;border:0}
+button.primary:enabled:hover{background:#393a3d}
+button.tinted,button.tinted:hover:enabled{background:#f1f2f4;color:#161719;border-color:transparent}
+button.tinted:hover:enabled{background:#e6e7e9}
+button:disabled{opacity:.48}
+button.primary:disabled,#start:disabled{background:#e7e8ea;color:#83878d;opacity:1}
+:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #6d88b1;outline-offset:1px}
+input::placeholder,textarea::placeholder{color:#91959c}
+label,.size label{color:#404348}
+h1,h2{font-weight:600;font-size:16px;letter-spacing:0}
+dialog{border:1px solid var(--line);background:white;color:var(--ink);box-shadow:0 20px 70px #14182024}
+dialog::backdrop{background:#161b2545}
+#toast,#drop{background:#242529;color:white;border:1px solid #242529;box-shadow:0 5px 18px #0001;pointer-events:none}
+#toast.warn,#toast.error{background:#892b24;border-color:#892b24}
+.warn,.error,pre{color:#ad2727}
+#canvasOptions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#canvasOptions label{display:grid;flex:1 1 95px;gap:4px;min-width:0;color:var(--soft);font-size:12px;margin:0}
+#canvasOptions label select,#canvasOptions input[type=number]{width:100%;min-width:0;height:34px;font-size:13px;padding:0 6px;color:var(--ink);background:#fff;border:1px solid #dadce0}
+#canvasOptions #exact{display:flex;flex:1 1 100%;align-items:center;gap:6px}
+#canvasOptions #swap{height:32px;padding:0 9px}
+#canvasOptions #fitRow{flex-basis:100%}
+#canvasOptions[inert]{opacity:.65}
+#canvasOptions select:disabled{opacity:.75}

@@ -1,0 +1,86 @@
+body{background:#f7f7f8}
+.desk{grid-template-columns:minmax(0,1fr) minmax(480px,1.55fr) minmax(262px,.86fr);padding:14px 16px;gap:12px}
+.desk article{padding:0 15px;border-radius:12px}
+.heading{min-height:56px;justify-content:space-between}
+.heading h1{font-size:16px;letter-spacing:0}
+.heading b{display:none}
+#source #empty{background:#f6f7f8;border:1px dashed #d7d9de;border-radius:9px;text-align:center;padding:12px;min-height:145px}
+#empty svg{width:95px;height:72px;margin:0}
+#empty svg rect{fill:#fff;stroke:#a7abb0}
+#empty svg path:last-child{fill:#44474b}
+#empty h2{font-size:15px}
+#empty button{margin:6px 0 0;height:34px}
+#stage{height:auto;flex:1;min-height:150px;background:#f2f3f5;border:1px solid #ebebed;grid-template: minmax(0,1fr) / minmax(0,1fr)}
+#box{background:#2369eb22;border-color:#3475e3;box-shadow:0 0 0 2000px #0003}
+#outputBlock{padding:14px 0 18px;flex:none}
+#outputBlock h2{font-size:14px;margin-bottom:10px}
+#canvasOptions #fitRow{display:flex;align-items:center;white-space:nowrap;gap:12px}
+#canvasOptions #fit{flex:1}
+#source #ruleSummary{margin-bottom:12px;flex-shrink:0}
+#settingsPanel{padding-right:6px}
+#settingsPanel>.heading{margin-right:9px}
+#switch{background:#f1f2f4}
+#switch button.active,#choices button.active{background:white;color:#171718;box-shadow:0 1px 4px #0002}
+#choices button.active{background:#292a2d;color:white;box-shadow:none}
+#scroll{scrollbar-color:#d9dadc transparent;padding-right:6px}
+#effectTabs{position:sticky;top:0;z-index:2;background:white;display:flex;justify-content:space-between;gap:2px;border-bottom:1px solid var(--line);padding:0 0 7px}
+#effectTabs button{position:relative;flex:auto;padding:0 3px;height:31px;font-size:13px;border:0;border-radius:6px}
+#effectTabs button[aria-selected=true]{background:#26272a;color:#fff}
+#effectTabs .used:after{content:'';position:absolute;right:1px;top:1px;width:5px;height:5px;border-radius:50%;background:#5080cf}
+.tabPage{border:none;padding:12px 2px 0}
+.tabPage>summary{display:none}
+details summary{height:41px;font-size:13px;gap:7px}
+summary:before{font-size:18px}
+summary small{font-size:11px}
+details.changed>summary:after{color:#5481c9}
+details details{margin:0}
+details details summary{height:34px}
+.fields{gap:7px 13px;align-items:center;padding:0 2px 10px}
+.fields p,#toolForm p{font-size:12px;color:#747880;line-height:1.5}
+.field{color:#42454b;gap:4px}
+.field input:not([type=checkbox]),.field select,#copies,textarea{border:1px solid #dedfe2;background:#fff;color:var(--ink);height:30px}
+.field:has(.values){grid-column:auto}
+.field:has(.values:has(input:not([hidden])+input:not([hidden]))){grid-column:1/-1}
+.field .values{gap:3px}
+.values input[type=number]{width:66px}
+.values button{border:0;background:#f4f5f6;color:#585b60;font-size:11px;padding:0 5px}
+.adjust>summary{font-weight:600}
+.adjust>summary:before{display:none}
+.adjust>summary button{font-size:12px;height:27px;padding:0 5px}
+.adjust:not(:has(>summary input:checked))>.fields>.field{color:#70747a}
+#tasks>.bar button{flex:1}
+#queueView{display:flex;gap:18px;margin-top:8px;border-bottom:1px solid var(--line)}
+#queueView button{color:var(--soft);border:none;border-radius:0;background:none;padding:0;height:40px}
+#queueView .active{color:#161719;border-bottom:2px solid #222}
+#tasks .list{min-height:0;flex:1;scrollbar-color:#d9dadc transparent;padding:7px 0}
+#tasks .list:empty{display:none}
+#tasks .row{padding:9px 5px;gap:6px;font-size:12px;align-items:center;flex-wrap:wrap}
+#tasks .row small{font-size:11px}
+#tasks .row button{font-size:11px;padding:0 5px}
+#tasks .meta{min-width:74px}
+#tasks .row.selected,#list .row:hover{background:#f3f5f8;border-color:#e0e4e9}
+#tasks .row .ok{color:#315b99}
+#noJobs{margin:auto;text-align:center;color:var(--soft)}
+#noJobs i{font-size:25px;color:#90949b}
+#noJobs p{color:#34363b;font-weight:600;margin:9px 0 3px}
+#noJobs small{font-size:12px}
+#tip{font-size:12px;border-top:1px solid var(--line);min-height:40px;height:auto}
+#menu{background:white;box-shadow:0 8px 28px #0002;border-color:var(--line)}
+footer{padding:12px 18px;min-height:72px;gap:12px}
+#run,#cancel{height:42px;font-size:14px;min-width:126px}
+#qty{font-size:13px}
+#path{color:#303238}
+@media(max-width:1190px){.desk{grid-template-columns:minmax(0,1fr) minmax(416px,1.7fr) minmax(212px,.85fr);padding:9px;gap:8px}
+ .desk article{padding:0 10px}#effectTabs button{font-size:12px}
+ #settingsPanel .heading{gap:4px}#settingsPanel #switch{gap:2px;margin-left:4px}
+ .heading h1{font-size:15px}.fields{gap:7px}.field{font-size:12px}.values input[type=number]{width:54px}
+ #tasks .bar{gap:4px}#tasks .bar button{padding:0 6px;font-size:12px}
+ #canvasOptions label{flex-basis:100%}#canvasOptions{gap:7px}
+ #outputBlock{padding:8px 0}#outputBlock h2{margin-bottom:5px}
+ #player{flex-wrap:wrap}#player #playing{flex-basis:100%}#player button{width:100%}
+ #empty p{display:none}footer{gap:6px;padding:8px}footer button,footer #rename{padding:0 8px;font-size:12px}
+ #run{min-width:100px}.desk .heading{min-height:49px}}
+@media(max-width:899px){body{height:auto}.desk{display:grid;grid-template-columns:1fr 1fr}
+ .desk article{height:450px;max-height:none}#settingsPanel{grid-row:2;grid-column:1/-1;height:600px}
+ footer{flex-wrap:wrap;position:sticky;bottom:0;z-index:3}}
+@media(max-width:570px){.desk{display:flex;flex-direction:column}#effectTabs{flex-wrap:wrap}.fields{grid-template-columns:1fr}}

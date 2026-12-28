@@ -2,13 +2,12 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>批量处理</title><link rel="stylesheet" href="../studio.css"><link rel="stylesheet" href="batch.css">
+<link rel="stylesheet" href="/naming.css"><link rel="stylesheet" href="/paper.css"><link rel="stylesheet" href="layout.css">
 <script type="module" src="batch.js"></script></head>
 <body>
 <div class="desk">
 <article id="source">
-  <div class="heading"><b>01</b><h1>素材队列</h1><small id="total">0 条</small>
-    <button id="clear" class="quiet">清空</button><button id="folder"><i>&#xe8b7;</i>文件夹</button>
-    <button id="add" class="tinted"><i>&#xe710;</i>添加视频</button></div>
+  <div class="heading"><h1>视频预览</h1><button id="original" class="quiet">看原片</button></div>
   <input hidden type="file" id="files" multiple accept="video/*">
   <div class="empty" id="empty">
     <svg viewBox="0 0 140 104" aria-hidden="true">
@@ -21,10 +20,10 @@
     <button id="browse">选择本机文件</button>
   </div>
   <div id="stage" hidden><div id="screen"><video controls playsinline></video><div id="box" hidden></div></div></div>
-  <div class="bar" id="player" hidden><strong id="playing"></strong><button id="original" class="quiet">看原片</button>
+  <div class="bar" id="player" hidden><strong id="playing"></strong>
     <button id="previewBtn" class="tinted">预览前 6 秒</button></div>
-  <div class="list" id="list"></div>
-  <div class="note" id="tip">单击看原片 · 双击看效果 · 右键管理素材</div>
+  <div id="outputBlock"><h2>输出设置</h2><div id="canvasOptions"></div></div>
+  <output id="ruleSummary" hidden></output>
 </article>
 <article id="settingsPanel">
   <div class="heading"><b>02</b><h1>处理方式</h1>
@@ -33,18 +32,26 @@
   </div>
   <div id="scroll">
     <div id="editPanel">
-      <div id="presets"><button data-preset="portrait">竖屏 9∶16</button><button data-preset="landscape">横屏 16∶9</button>
-        <button data-preset="square">方形 1∶1</button><button data-preset="small">压缩体积</button></div>
+      <div id="effectTabs" role="tablist" aria-label="视频操作"></div>
       <div id="groups"></div>
     </div>
     <div id="quickPanel" hidden><div id="choices"></div><h2 id="toolName"></h2><p id="desc"></p><div id="toolForm"></div></div>
   </div>
+</article>
+<article id="tasks">
+  <div class="heading"><h1>任务队列</h1><small id="total">0 条</small><button id="clear" class="quiet">清空</button></div>
+  <div class="bar"><button id="add" class="tinted">＋ 添加视频</button><button id="folder">文件夹</button></div>
+  <div id="queueView"><button id="inputsView" class="active">素材</button><button id="jobsView">导出任务</button></div>
+  <div class="list" id="list"></div><div id="jobList" class="list" hidden></div>
+  <div id="noJobs"><i>&#xe8fd;</i><p>队列为空</p><small>添加文件，或将素材拖到这里</small></div>
+  <div class="note" id="tip">双击预览 · 右键排序</div>
 </article>
 </div>
 <footer>
   <div id="out"><small>保存位置</small><button class="quiet" id="path"></button></div>
   <button id="open" class="quiet"><i>&#xe8b7;</i>打开目录</button>
   <button id="log">处理记录</button>
+  <button id="rename"><i></i><span>自动重命名</span></button>
   <label id="qty">每组生成 <input type="number" id="copies" value="1" min="1" max="100"> 份</label>
   <button class="primary" id="run" disabled>开始处理</button><button id="cancel" hidden>停止处理</button>
 </footer>

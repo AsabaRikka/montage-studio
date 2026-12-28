@@ -48,6 +48,7 @@ def exercise(page, data, output, pid):
     q('#preview button').click()
     expect(q('footer #rename')).to_be_visible()
     q('#rename').click()
+    q('#legacy').click()
     q('#game').fill('守桥测试')
     q('#content').fill('桥面战机')
     q('#author').fill('剪辑甲')
@@ -71,6 +72,7 @@ def exercise(page, data, output, pid):
     expect(f.locator('#overlay')).to_be_visible()
     expect(f.locator('header #rename span')).to_have_text('自动重命名')
     f.locator('#rename').click()
+    f.locator('#legacy').click()
     for field,value in [('game','守桥测试'),('content','横幅测试'),('author','剪辑乙'),('stamp','261228')]:
         f.locator('#'+field).fill(value)
     f.locator('#ruleApply').click()
@@ -102,7 +104,7 @@ def exercise(page, data, output, pid):
     page.screenshot(path=output/'history.png')
 
 
-def run(folder, exe):
+def exercise_host(folder, exe, scenario):
     env=dict(os.environ, TEMP=str(ROOT/'.tmp'), TMP=str(ROOT/'.tmp'), HF_HUB_OFFLINE='1')
     os.environ.update(env)
     os.environ.setdefault('PLAYWRIGHT_BROWSERS_PATH',str(ROOT/'.tmp/browsers'))
@@ -121,7 +123,7 @@ def run(folder, exe):
             browser=pw.chromium.launch(channel='chrome',headless=True,args=['--disable-background-networking'])
             page=browser.new_page()
             try:
-                exercise(page,data,folder,proc.pid)
+                scenario(page,data,folder,proc.pid)
             except Exception:
                 print(page.locator('body').inner_text()[:650],flush=True)
                 page.screenshot(path=folder/'error.png')
@@ -132,6 +134,10 @@ def run(folder, exe):
         if folder.exists():
             (folder/'finished').touch()
         assert proc.wait(timeout=30)==0
+
+
+def run(folder, exe):
+    exercise_host(folder, exe, exercise)
     db=sqlite3.connect(folder/'diagnostic_data/history.sqlite3')
     try:
         records=db.execute('SELECT a,b,output FROM history').fetchall()

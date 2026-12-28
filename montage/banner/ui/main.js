@@ -2,8 +2,28 @@ import {$,state,api,toast,height} from './common.js';
 import {initSources,stopSources,addVideos,assignedCard} from './sources.js';
 import {initShelf,addPictures} from './shelf.js';
 import {initNaming,exportRule} from './naming.js';
+import {initCanvas,canvas} from './canvas.js';
 
 let running=false,poll;
+let batch=[],lastPlan='';
+function plan(){
+  const cards=$('mode').value==='all'?state.cards.length:1;
+  return state.videos.flatMap(v=>Array.from({length:cards},(_,i)=>
+    v.name+(cards>1?' · 横幅 '+(i+1):'')));
+}
+function lines(names,status){
+  const list=$('bannerLines'),scroll=list.scrollTop;
+  list.replaceChildren();
+  const ended=status?status.count+status.errors.length:0;
+  for(const [i,name] of names.slice(0,500).entries()){
+    const row=document.createElement('div'),text=document.createElement('span'),tag=document.createElement('small');
+    text.title=text.textContent=(i+1)+' · '+name;
+    tag.textContent=!status?'待导出':i<ended?(status.errors.length?'已处理':'已完成'):
+      !status.active?'已停止':i===ended?'导出中':'等待中';
+    row.append(text,tag);list.append(row);
+  }
+  list.scrollTop=scroll;
+}
 const count=()=>state.videos.length*($('mode').value==='all'?state.cards.length:1);
 function summary(){
   const n=count();
@@ -11,6 +31,15 @@ function summary(){
   $('exportLabel').textContent=running?'查看导出进度':n?'导出 '+n+' 条视频':'导出视频';
   $('export').disabled=!running&&state.loading;
   $('rename').disabled=running;
+  $('canvasOptions').inert=running;
+  if(!running){
+    const key=JSON.stringify([state.videos.map(v=>v.id),n,$('mode').value]);
+    if(key===lastPlan)return;
+    lastPlan=key;
+    $('bannerCount').textContent='预计 '+n+' 条';
+    $('bannerJobs').textContent=n>500?'单批最多 500 条，请拆分导出':'';
+    lines(plan());
+  }
 }
 
 function progress(status){
@@ -19,6 +48,9 @@ function progress(status){
   $('jobTitle').textContent=running?'正在导出':status.cancelled?'已停止':status.errors.length?'导出结束，有失败项':'导出完成';
   $('progress').max=status.total;
   $('progress').value=status.progress;
+  $('bannerCount').textContent=status.count+' / '+status.total;
+  lines(batch,status);
+  $('bannerJobs').textContent=running?status.current:'已完成 '+status.count+' 条 · 失败 '+status.errors.length+' 条';
   $('now').textContent=running?status.current:'横幅成片 / '+status.folder;
   $('result').textContent='成功 '+status.count+' / '+status.total+' 条，失败 '+status.errors.length+' 条';
   $('errors').textContent=status.errors.join('\n');
@@ -37,9 +69,10 @@ async function exportVideos(){
   if(count()>500)return toast('一次最多导出 500 条，请减少视频或横幅数量',true);
   if(state.cards.some(c=>c.kind==='text'&&!c.title.trim()))return toast('所选横幅含空标题，请补充',true);
   const videos=state.videos.map(v=>({id:v.id,height:height(v)}));
+  batch=plan();
   $('export').disabled=true;
   try{
-    const status=await api('export',{items:state.cards,videos,mode:$('mode').value,naming:exportRule()});
+    const status=await api('export',{items:state.cards,videos,mode:$('mode').value,naming:exportRule(),canvas:canvas()});
     $('job').showModal();
     progress(status);
   }finally{summary()}
@@ -78,6 +111,7 @@ function setup(){
   };
 }
 setup();
+initCanvas('banner');
 initNaming();
 initSources();
 await initShelf();

@@ -1,33 +1,28 @@
-#rename{height:38px;border:1px solid #759646;background:#2a3421;color:var(--lime);font-weight:600;flex:none}
-#rename:hover:enabled{color:#dbffa3;background:#3c4c2c;border-color:var(--lime)}
-#rename.enabled{background:#344626;border-color:var(--lime)}
-footer #rename{height:50px;font-size:15px;padding:0 18px}
-#ruleSummary,#rulePreview{display:block;overflow-wrap:anywhere;line-height:1.7;margin-top:6px}
-#ruleSummary{color:var(--lime)}
-footer #ruleSummary{font-size:13px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;margin:0}
-#rulePreview{color:white;font-size:14px}
-#ruleForm .row{display:flex;justify-content:space-between;padding:0}
-#ruleForm label{display:block;font-size:13px;color:#ccd0d6;margin:12px 0 6px}
-#ruleForm input{width:100%;height:38px;background:var(--input);padding:0 10px}
-#ruleForm .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-#ruleForm .pair input{margin-top:6px}
-#ruleForm .example{margin:12px 0 20px;padding:12px;background:var(--input);border-radius:7px}
-#ruleForm .quiet{padding:0 3px}
-#ruleError{color:#ffb49f;margin:10px 0}
-@media(max-width:1050px){
-  footer #rename{padding:0 10px;font-size:14px}
-  footer #start{min-width:132px}
-}
-@media(max-width:760px){
-  footer{flex-wrap:wrap}
-  footer .save{flex:1 1 100%}
-  header:has(#rename) strong,header:has(#rename) .local{display:none}
-  #rename{padding:0 8px;font-size:13px}
-}
-@media(max-width:580px){
-  footer .save{display:block}
-  footer #rename{height:40px;font-size:13px}
-  header #rename i,header #export i{display:none}
-  header #rename{font-size:12px}
-  header #export{padding:0 6px}
-}
+#rename{height:36px;font-size:13px;font-weight:500;flex:none}
+#rename.enabled{background:#edf3ff;border-color:#b9d0fa;color:#174b9f}
+#ruleSummary,#rulePreview{display:block;overflow-wrap:anywhere;line-height:1.6;margin-top:4px;font-size:12px}
+#ruleSummary{color:#546170;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#ruleBox{width:min(630px,94vw);padding:22px 24px;max-height:94dvh;overflow:auto}
+#ruleForm{display:flex;flex-direction:column;gap:14px}
+#ruleForm :is(input,select,button){font-size:13px;height:34px;margin:0;border-radius:7px;padding:0 10px;min-width:0}
+#ruleForm :is(input,select){width:100%;background:white;border:1px solid #dcdde0}
+#ruleForm .nameBar,#ruleForm label{display:flex;align-items:center;gap:8px;margin:0;white-space:nowrap}
+#ruleForm .nameBar:first-child,#ruleForm .nameBar:last-child{justify-content:space-between}
+#ruleForm #ruleClose{border:none;font:22px/1 Arial;width:32px}
+#ruleForm .nameBar button{flex-shrink:0}
+#ruleForm .nameBar select{flex:1}
+#ruleForm #stamp{width:100px}
+#ruleForm #separator{width:62px}
+#ruleForm #templateName{max-width:230px}
+#ruleForm #ruleApply{height:38px;padding:0 22px}
+#ruleForm .fieldTitle,#nameFields>div{display:grid;grid-template-columns:minmax(90px,1fr) minmax(100px,2fr) repeat(3,30px);gap:6px;align-items:center}
+#ruleForm .fieldTitle small:last-child{grid-column:3/-1;text-align:center}
+#ruleForm .fieldTitle{margin-bottom:-9px}
+#ruleForm #nameFields button{padding:0;background:transparent;border:0;color:#494e55;font-size:16px}
+#ruleForm #nameFields button:hover{background:#eee}
+#nameFields{display:grid;gap:6px}
+#ruleForm .example{padding:11px 14px;background:#f5f6f7;border-radius:9px}
+#ruleForm #rulePreview{font-size:14px;color:#1a1a1a;font-weight:500}
+#ruleError{color:#b12929;margin:0}
+@media(max-height:740px){#ruleBox{padding:14px 20px}#ruleForm{gap:10px}#ruleForm :is(input,select,button){height:30px}}
+@media(max-width:600px){#ruleForm .nameBar{flex-wrap:wrap}#ruleForm #nameFields>div{grid-template-columns:75px 1fr repeat(3,24px);gap:3px}}

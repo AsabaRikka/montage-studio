@@ -7,6 +7,8 @@
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="stylesheet" href="/mix/studio.css">
 <link rel="stylesheet" href="/naming.css">
+<link rel="stylesheet" href="/paper.css">
+<link rel="stylesheet" href="/mix/workspace.css">
 <script type="module" src="/mix/app.js"></script>
 </head>
 <body>
@@ -73,6 +75,13 @@
       <div class="note">点击勾选，点击缩略图预览</div>
       <input type="file" multiple hidden accept="video/*">
       <input type="file" id="tree" multiple webkitdirectory hidden>
+    </article>
+    <article id="mixRight">
+      <div class="heading"><h1>输出设置</h1></div>
+      <div id="canvasOptions"></div>
+      <div class="heading"><h1>任务队列</h1><small id="taskCount">0 条</small></div>
+      <div id="mixJobs"><p>开始混剪后，在这里查看每条成片的进度。</p></div>
+      <div id="mixPage" hidden><button id="earlier">上一页</button><small id="range"></small><button id="later">下一页</button></div>
     </article>
   </section>
   <footer>

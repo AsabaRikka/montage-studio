@@ -102,8 +102,8 @@ class Store:
             raise ValueError('任务不存在。')
         return dict(id=row[0], game=row[1], created=row[2], settings=json.loads(row[3]), assets=json.loads(row[4]), name=row[5])
 
-    def jobs(self, bid):
-        return [dict(number=r[0], a=r[1], b=r[2], settings=json.loads(r[3]), status=r[4], output=r[5], error=r[6]) for r in self.db.execute('SELECT number,a,b,settings,status,output,error FROM jobs WHERE batch=? ORDER BY number', (bid,))]
+    def jobs(self, bid, limit=-1, offset=0):
+        return [dict(number=r[0], a=r[1], b=r[2], settings=json.loads(r[3]), status=r[4], output=r[5], error=r[6]) for r in self.db.execute('SELECT number,a,b,settings,status,output,error FROM jobs WHERE batch=? ORDER BY number LIMIT ? OFFSET ?', (bid,limit,offset))]
 
     def batches(self):
         return list(self.db.execute('SELECT b.id,b.game,b.created,b.name,COUNT(j.number),SUM(j.status="complete") FROM batches b LEFT JOIN jobs j ON j.batch=b.id GROUP BY b.id ORDER BY b.created DESC'))

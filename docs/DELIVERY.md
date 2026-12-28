@@ -1,5 +1,18 @@
 # 混剪工坊交付记录
 
+## V2.2 本机验收（2026-12-28）
+
+本地程序 `release/LAN-2.2.0/MontageStudio/MontageStudio.exe`。完整包 `release/LAN-2.2.0/MontageStudio-2.2.0.zip`，1,207,319,505 字节，SHA-256 为 `794509F894D0172AB8354E2C800C64DC595FD4E79F7C2D868EEC7B8DBE2CA066`。仅在本机签名和验证，未发布到 57。
+
+| 基线 | 复用文件 | 下载文件 | 文件字节 | 清单字节 | 本机回环报告 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 2.1.0 | 2780 | 24 | 35957166 | 133119 | `test_results/upgrade-2.2.0-iv95_t_n/upgrade.json` |
+| 1.0.14 | 2774 | 30 | 35986392 | 133119 | `test_results/upgrade-2.2.0-7crqqys_/upgrade.json` |
+
+两份副本各保留 2 条测试历史，再次启动仅检查 delta.txt。异常签名、截断、离线回退见 logs/verify_lan22.log。完整包 CRC、文件列表、前端资源和打包测试程序摘要检查通过，见 logs/audit22.log。
+
+85 项回归与 171 文件结构检查通过。打包版在隔离环境完成混剪、横幅、历史、批量与六字段命名验收。test_results/lan22_v22 中混剪为 540×540，横幅为 480×640，批量两份为 960×540，第二份加 _2。均已完整解码并确认音轨，已查看合成帧并试听测试音。未验证公司真实长片、第二台电脑或并发更新。
+
 ## V2.1 本机验收（2026-12-28）
 
 本地程序 `release/LAN-2.1.0/MontageStudio/MontageStudio.exe`。完整包 `release/LAN-2.1.0/MontageStudio-2.1.0.zip`，1,207,305,113 字节，SHA-256 为 `498EB7E3B755BD86BED8D1301296119BC1A33DAFD382EA251C2D7317B3A2430B`。未向 57 发布。

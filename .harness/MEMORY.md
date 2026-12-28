@@ -1,5 +1,7 @@
 # 混剪工坊维护要点
 
+- V2.2 使用浅色工作台和深灰双箭头。三个页面共用 montage/banner/ui 下的 naming.js、canvas.js、paper.css。已保存模板存入本机数据目录独立的 naming-templates.json，不依赖浏览器端口。历史中的旧规则继续由 ExportRule 解析。新尺寸按原有渲染设置传递，不改变数据库结构。
+
 - 批量处理使用独立会话和临时文件，入口见 montage/studio/ui/batch 与 montage/batch，不向一键混剪添加高级参数，不用 SQLite 历史排除组合。FFmpeg 循环素材输入须限长，否则叠加画中画、循环背景音与片尾时可能无法结束。保留 tests/batch/test_video.py 组合回归。
 
 - 以 montage/__init__.py 中的三段版本号驱动签名更新和 EXE 版本资源。显示版本带大写 V，省略为零的补丁号。工作台和横幅共用 /favicon.ico。标识源为 scripts/make_brand.py，重建时同步 docs/ASSETS_MANIFEST.json。局域网增量只替换 StudioCore，旧外层启动器文件和它的图标保持原样。
