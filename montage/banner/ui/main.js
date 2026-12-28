@@ -1,0 +1,91 @@
+import {$,state,api,toast,height} from './common.js';
+import {initSources,stopSources,addVideos,assignedCard} from './sources.js';
+import {initShelf,addPictures} from './shelf.js';
+import {initNaming,exportRule} from './naming.js';
+
+let running=false,poll;
+const count=()=>state.videos.length*($('mode').value==='all'?state.cards.length:1);
+function summary(){
+  const n=count();
+  $('equation').textContent=state.videos.length+' 条视频 · '+state.cards.length+' 款横幅 · 预计 '+n+' 条';
+  $('exportLabel').textContent=running?'查看导出进度':n?'导出 '+n+' 条视频':'导出视频';
+  $('export').disabled=!running&&state.loading;
+}
+
+function progress(status){
+  running=status.active;
+  summary();
+  $('jobTitle').textContent=running?'正在导出':status.cancelled?'已停止':status.errors.length?'导出结束，有失败项':'导出完成';
+  $('progress').max=status.total;
+  $('progress').value=status.progress;
+  $('now').textContent=running?status.current:'横幅成片 / '+status.folder;
+  $('result').textContent='成功 '+status.count+' / '+status.total+' 条，失败 '+status.errors.length+' 条';
+  $('errors').textContent=status.errors.join('\n');
+  $('cancel').hidden=!running;
+  if(!running&&!$('job').open)toast($('jobTitle').textContent+'，成功 '+status.count+' 条',status.errors.length>0);
+  clearTimeout(poll);
+  if(running)poll=setTimeout(async()=>progress(await api('status')),600);
+}
+
+async function exportVideos(){
+  if(running){
+    $('job').showModal();
+    return progress(await api('status'));
+  }
+  if(!count())return $('videos').click();
+  if(count()>500)return toast('一次最多导出 500 条，请减少视频或横幅数量',true);
+  if(state.cards.some(c=>c.kind==='text'&&!c.title.trim()))return toast('所选横幅含空标题，请补充',true);
+  const videos=state.videos.map(v=>({id:v.id,height:height(v)}));
+  $('export').disabled=true;
+  try{
+    const status=await api('export',{items:state.cards,videos,mode:$('mode').value,naming:exportRule()});
+    $('job').showModal();
+    progress(status);
+  }finally{summary()}
+}
+
+function setup(){
+  window.addEventListener('unhandledrejection',e=>{
+    const msg=e.reason?.message||String(e.reason);
+    if($('job').open)$('errors').textContent=msg;
+    else toast(msg==='Failed to fetch'?'连接中断，请检查启动窗口':msg,true);
+  });
+  document.addEventListener('studio-update',summary);
+  $('mode').onchange=assignedCard;
+  $('export').onclick=exportVideos;
+  $('close').onclick=()=>$('job').close();
+  $('cancel').onclick=async()=>{await api('cancel');progress(await api('status'))};
+  $('folder').onclick=$('show').onclick=()=>api('folder');
+  $('quit').onclick=async()=>{
+    if(running||state.loading)return toast('请等待导入或导出结束');
+    if(confirm('退出横幅工坊并清除临时视频？已入库的横幅和导出文件会保留。')){
+      await api('quit');
+      stopSources();
+      document.body.textContent='横幅工坊已退出，可以关闭此页。';
+    }
+  };
+  window.ondragover=e=>{e.preventDefault();$('drop').hidden=false};
+  window.ondragleave=e=>{if(!e.relatedTarget)$('drop').hidden=true};
+  window.ondrop=async e=>{
+    e.preventDefault();
+    $('drop').hidden=true;
+    const files=[...e.dataTransfer.files];
+    const picture=f=>f.type.startsWith('image/');
+    const images=files.filter(picture), videos=files.filter(f=>!picture(f));
+    if(images.length)await addPictures(images);
+    if(videos.length)await addVideos(videos);
+  };
+}
+setup();
+initNaming();
+initSources();
+await initShelf();
+const status=await api('status');
+if(status.active)progress(status);
+
+const ticket=location.hash.slice(1);
+if(ticket){
+  const batch=await api('incoming',{ticket});
+  if(batch.length)await addVideos(batch.map(({name},index)=>({ticket,index,name})));
+  else toast('历史选片已失效，请从混剪工坊重新选择。',true);
+}

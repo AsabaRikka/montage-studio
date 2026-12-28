@@ -22,7 +22,9 @@ from .runtime import data_dir,write_json
 from .service import SETTINGS,scan,run_batch,api_rules,job_output,write_report
 from .store import Store,identity
 from .planner import make_plan,parse_instruction,PlanError
-from .workflow import available_count, cache_sizes, clear_processing_cache, human_size, MAX_BATCH
+from .workflow import available_count, MAX_BATCH
+from .history_view import HistoryView
+from .banner.desktop import BannerPanel
 from .media import MediaEngine
 from .core import Cancelled
 from .subtitles import read_srt,write_srt,align_script
@@ -330,7 +332,7 @@ class SubtitleDialog(QDialog):
         self.frame.stop();super().done(result)
 
 
-class MainWindow(QMainWindow):
+class MainWindow(HistoryView,QMainWindow):
     def __init__(self):
         super().__init__();self.setWindowTitle('混剪工坊 · Montage Studio '+__version__);self.resize(1280,880);self.setMinimumSize(880,560)
         self.setWindowIcon(QIcon(str(asset('ui/MontageStudio.ico'))))
@@ -348,6 +350,7 @@ class MainWindow(QMainWindow):
         names=['素材','画面与声音','组合计划','导出队列','本机历史'];icons=['layout-grid','adjustments-horizontal','arrows-shuffle','player-play','history']
         for n,(name,glyph) in enumerate(zip(names,icons)):
             b=button(name,lambda checked=False,i=n:self.tabs.setCurrentIndex(i));b.setProperty('nav',True);b.setCheckable(True);b.setIconSize(QSize(18,18));sl.addWidget(b);self.nav_buttons.append(b);self.icon_buttons.append((b,glyph))
+        self.banner=BannerPanel(self,sl)
         sl.addStretch();self.theme_button=button('切换深色',self.toggle_theme);self.theme_button.setProperty('quiet',True);sl.addWidget(self.theme_button)
         help_button=button('使用说明',self.help);help_button.setProperty('quiet',True);sl.addWidget(help_button)
         offline=QLabel('离线处理，素材不上传');offline.setProperty('muted',True);sl.addWidget(offline);shell.addWidget(sidebar)
@@ -507,19 +510,10 @@ class MainWindow(QMainWindow):
         self.cancel_work=button('暂停当前处理',self.pause);self.cancel_work.setEnabled(False);row.addWidget(self.cancel_work)
         row.addStretch();l.addLayout(row)
         row=QHBoxLayout();row.addWidget(button('打开输出目录',self.open_output));row.addWidget(button('重定位遗失素材',self.relocate));row.addWidget(button('放弃未完成任务',self.abandon));row.addStretch();l.addLayout(row)
+        self.banner_batch=button('本批成片换横幅',self.banner.open_batch)
+        row.insertWidget(1,self.banner_batch)
         self.log=QPlainTextEdit();self.log.setReadOnly(True);self.log.setMaximumBlockCount(800);self.log.setMaximumHeight(130);l.addWidget(self.log)
         self.tabs.addTab(page,'④ 导出队列')
-    def history_tab(self):
-        page=QWidget();l=QVBoxLayout(page);l.setContentsMargins(16,16,16,16)
-        self.history_summary=QLabel();l.addWidget(self.history_summary);self.history_table=table(['游戏','前贴身份','主视频身份','完成时间','输出位置']);l.addWidget(self.history_table,1)
-        row=QHBoxLayout();row.addWidget(button('刷新历史',self.refresh_history));self.delete_history_button=button('删除选中记录',self.delete_selected_history);row.addWidget(self.delete_history_button);row.addWidget(button('备份任务与历史',self.backup));row.addWidget(button('恢复备份',self.restore));row.addStretch();l.addLayout(row)
-        self.cache_size_label=QLabel('点击刷新查看缓存大小');self.cache_size_label.setWordWrap(True);l.addWidget(self.cache_size_label)
-        row=QHBoxLayout();row.addWidget(button('导出历史 CSV',self.export_history));row.addWidget(button('刷新缓存大小',self.refresh_cache_size));self.cache_button=button('清理处理缓存',self.clear_cache);row.addWidget(self.cache_button);row.addStretch();l.addLayout(row)
-        note=QLabel('历史仅在本机保存，成功成片才记入历史。双击记录可预览成片；删除只影响所选记录，输出文件和源视频保留。完整备份包含任务与配方，不包含源视频。');note.setWordWrap(True);note.setProperty('muted',True);l.addWidget(note)
-        self.history_table.cellDoubleClicked.connect(self.preview_history)
-        self.history_table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
-        self.history_table.setToolTip('双击任意列预览成片；Ctrl / Shift 可选择多条记录。')
-        self.tabs.addTab(page,'⑤ 本机历史');self.refresh_history()
     def settings(self):
         s=dict(SETTINGS)
         for key in ['resolution','fps','fit','transition','audio_transition','encoder','performance','subtitle_position','language','naming_rule']:s[key]=getattr(self,key).currentData()
@@ -865,71 +859,6 @@ class MainWindow(QMainWindow):
         if self.busy() or not self.bid:return
         if QMessageBox.question(self,'放弃未完成任务','完成文件与历史保留，未完成配对释放。放弃后此任务不能继续。')==QMessageBox.StandardButton.Yes:
             self.store.abandon(self.bid);self.load_batch();self.refresh_batches()
-    def refresh_history(self):
-        rows=self.store.history_entries();self.history_summary.setText(f'本机成功导出 {len(rows)} 条 · 数据目录：{data_dir()}');self.history_table.setRowCount(len(rows))
-        for n,(game,a,b,completed,output,batch,number) in enumerate(rows):
-            cells(self.history_table,n,[game,a[:12],b[:12],time.strftime('%Y-%m-%d %H:%M',time.localtime(completed)),output])
-            self.history_table.item(n,0).setData(Qt.ItemDataRole.UserRole,(game,a,b,output,batch,number))
-    def preview_history(self,row,column=0):
-        item=self.history_table.item(row,0)
-        record=item.data(Qt.ItemDataRole.UserRole) if item else None
-        output=record[3] if record else ''
-        if not output or not Path(output).is_file():
-            self.notify_error('历史记录对应的成片文件不存在，无法预览：'+str(output or '（空路径）'))
-            return
-        Player(output,self).exec()
-    def delete_selected_history(self):
-        if self.busy():
-            self.notify_error('当前正在处理，请先暂停或等待结束。')
-            return
-        rows=sorted({index.row() for index in self.history_table.selectionModel().selectedRows()})
-        if not rows:
-            self.notify_error('请先选中要删除的历史记录。')
-            return
-        records=[]
-        for row in rows:
-            item=self.history_table.item(row,0)
-            record=item.data(Qt.ItemDataRole.UserRole) if item else None
-            if record:records.append(tuple(record[4:]))
-        if not records:return
-        if QMessageBox.question(self,'删除历史记录',f'确定删除选中的 {len(records)} 条历史记录吗？\n只删除本机历史索引，不删除输出文件和源素材，不影响再次组合。')!=QMessageBox.StandardButton.Yes:
-            return
-        try:
-            deleted=self.store.delete_entries(records)
-            self.refresh_history()
-            self.footer.setText(f'已删除 {deleted} 条历史记录；输出文件和源素材保留。')
-        except Exception as exc:self.notify_error(exc)
-    def backup(self):
-        if self.busy():return
-        p,_=QFileDialog.getSaveFileName(self,'备份任务与历史','混剪历史.sqlite3','数据库 (*.sqlite3)')
-        if p:
-            try:self.store.backup(p);self.footer.setText('备份已保存：'+p)
-            except Exception as exc:self.notify_error(exc)
-    def restore(self):
-        if self.busy():return
-        p,_=QFileDialog.getOpenFileName(self,'恢复任务与历史','','数据库 (*.sqlite3)')
-        if p and QMessageBox.question(self,'恢复备份','恢复会替换本机任务和历史；当前数据库会先自动备份。继续吗？')==QMessageBox.StandardButton.Yes:
-            try:self.store.restore(p);self.bid=None;self.jobs_table.setRowCount(0);self.refresh_batches();self.footer.setText('已恢复备份。')
-            except Exception as exc:self.notify_error(exc)
-    @staticmethod
-    def table_csv(widget,path):
-        import csv
-        with open(path,'w',encoding='utf-8-sig',newline='') as f:
-            w=csv.writer(f);w.writerow([widget.horizontalHeaderItem(c).text() for c in range(widget.columnCount())])
-            for r in range(widget.rowCount()):w.writerow([widget.item(r,c).text() if widget.item(r,c) else '' for c in range(widget.columnCount())])
-    def export_history(self):
-        p,_=QFileDialog.getSaveFileName(self,'导出历史','配对历史.csv','CSV (*.csv)')
-        if p:self.table_csv(self.history_table,p)
-    def clear_cache(self):
-        if self.busy():self.notify_error('请先暂停当前处理。');return
-        if QMessageBox.question(self,'清理处理缓存','删除处理片段、自动识别缓存和预览。保留云端下载素材、缩略图、历史、任务、手动校正字幕和源视频。下次导出会重新处理。继续吗？')==QMessageBox.StandardButton.Yes:
-            try:
-                before=cache_sizes(data_dir())['processing'];clear_processing_cache(data_dir());self.last_preview='';self.refresh_cache_size()
-                self.footer.setText('已释放处理缓存 '+human_size(max(0,before-cache_sizes(data_dir())['processing'])))
-            except Exception as exc:self.refresh_cache_size();self.notify_error(exc)
-    def refresh_cache_size(self):
-        sizes=cache_sizes(data_dir())
-        self.cache_size_label.setText('可清理处理缓存：'+human_size(sizes['processing'])+' · 云端素材（保留）：'+human_size(sizes['cloud'])+' · 缩略图（保留）：'+human_size(sizes['thumbnails']))
     def help(self):
         d=QDialog(self);d.setWindowTitle('快速使用');d.resize(680,560);l=QVBoxLayout(d);text=QPlainTextEdit();text.setReadOnly(True)
         text.setPlainText('① 导入前贴、主视频和音乐，填写游戏名称。相同内容自动去重。\n\n② 选择声音和字幕。默认保留原声；加新音乐会和原声音混合。想换掉旧音乐，选择“尝试去旧音乐”，先试听效果。主视频默认保留原声音。前贴可单独指定音乐、次数和校正字幕。\n\n③ 输入“生成1000条，均匀分配，前贴01用200次”，或直接填数量、规则。点击生成计划，再预览。20×500最多10000个配对；仅未完成任务占用配对，导出成功后可再次组合。\n\n④ 固定计划创建任务，再点开始。计划和设置会保存在本机。暂停立即中断当前条，完成文件保留；重启可载入任务继续，失败可重试。素材移动后用“重定位”找回原文件。放弃释放未完成配对。\n\n⑤ 整个软件文件夹可复制给同事，不需要装Python。每台电脑历史独立。升级前备份data文件夹或数据库。源视频不包含在历史备份里。\n\n硬切最快，通常更能完整保留连接处口播。淡入淡出等转场会重叠并缩短成片。字幕与音乐分离的质量请在真实素材上检查。后台模式降低进程优先级并顺序导出，仍可能占用显卡和硬盘。\n\n在线AI接口是可选项；不配置也能使用。它只解析规则文字，不理解视频内容。密钥仅当前会话有效。')
@@ -941,6 +870,8 @@ class MainWindow(QMainWindow):
         role,ok=QInputDialog.getItem(self,'导入拖入的素材','添加到哪个列表？',['A 前贴','B 主视频','音乐库'],0,False)
         if ok:self.import_paths({'A 前贴':'a','B 主视频':'b','音乐库':'music'}[role],[u.toLocalFile() for u in event.mimeData().urls() if u.isLocalFile()])
     def closeEvent(self,event):
+        if not self.banner.close():
+            event.ignore();return
         self.thumbnail_loader.shutdown()
         if self.busy():
             self.worker.completed.disconnect()

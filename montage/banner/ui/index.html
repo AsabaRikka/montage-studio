@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>混剪工坊 · 批量换横幅</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="studio.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<header>
+  <strong><i class="logo">&#xe8b2;</i>横幅工坊</strong>
+  <span class="local">混剪工坊 · 本机处理</span>
+  <div class="grow"></div>
+  <button class="quiet" id="folder"><i>&#xe8b7;</i>输出目录</button>
+  <button class="primary" id="export"><i>&#xe898;</i><span id="exportLabel">导出视频</span></button>
+  <button class="quiet" title="退出工具并清理临时视频" id="quit" aria-label="退出工具"><i>&#xe7e8;</i></button>
+</header>
+<main>
+<aside id="library">
+  <nav><button class="active" id="shelf"><i>&#xe80a;</i>横幅库</button><button id="smart"><i>&#xe945;</i>智能生成</button></nav>
+  <div class="pad">
+    <div id="filters" class="segment">
+      <button class="active">全部</button><button>单行</button><button>双行</button><button>我的</button>
+    </div>
+    <section hidden id="generator">
+      <label for="topic">游戏或玩法关键词</label>
+      <input id="topic" maxlength="16" placeholder="例如 守桥、丧尸、跑酷">
+      <div class="row">
+        <select id="tone" aria-label="文案方向"><option>综合</option><option>挑战</option><option>反转</option><option>互动</option></select>
+        <select id="lines" aria-label="行数"><option>混合</option><option>单行</option><option>双行</option></select>
+      </div>
+      <button id="make" class="primary wide">生成横幅</button>
+      <small>本地规则生成 · 导入视频后按画面明暗配色</small>
+    </section>
+    <div class="row" id="libBar"><small id="summary"></small><button class="text" id="multi">多选</button></div>
+  </div>
+  <div id="gallery"></div>
+  <div class="dock row">
+    <button id="picture"><i>&#xeb9f;</i>导入图片</button>
+    <button id="extract" title="截取当前视频原画顶部，按右侧高度入库"><i>&#xe7a8;</i>截取入库</button>
+  </div>
+</aside>
+<article>
+  <div class="toolbar row"><b>画面预览</b><small id="dim"></small><div class="grow"></div>
+    <button class="quiet" id="compare" aria-pressed="false"><i>&#xe7b3;</i><span>查看原片</span></button>
+  </div>
+  <div id="stage">
+    <div id="screen">
+      <canvas width="270" height="480" id="demo"></canvas>
+      <video muted playsinline id="video" hidden></video>
+      <img alt="原片静帧" id="still" hidden>
+      <img alt="顶部横幅" id="overlay" hidden>
+    </div>
+  </div>
+  <div class="player row">
+    <button class="quiet" id="play" title="播放或暂停"><i>&#xe768;</i></button>
+    <output id="current">00:00</output><input type="range" min="0" max="12" value="0" step=".01" id="seek" aria-label="播放进度"><output id="duration">00:12</output>
+    <button class="quiet" id="mute" title="静音切换"><i>&#xe74f;</i></button>
+  </div>
+  <div id="sources">
+    <div class="row"><b>视频素材 <span id="count">0</span></b><small id="sourceState">当前为示例画面</small><div class="grow"></div>
+      <button id="add"><i>&#xe710;</i>导入视频</button>
+    </div>
+    <div id="clips"></div>
+  </div>
+</article>
+<aside id="settings">
+  <section>
+    <div class="row"><h2>横幅编辑</h2><button class="text" id="save"><i>&#xe74e;</i>保存入库</button></div>
+    <div id="fields">
+      <label for="title">主标题</label>
+      <input id="title" maxlength="40" autocomplete="off">
+      <label for="sub">副标题 <small>留空即为单行</small></label>
+      <input id="sub" maxlength="40" placeholder="输入副标题" autocomplete="off">
+      <div class="pair">
+        <label>字体<select id="font"><option value="bold">微软雅黑</option><option value="hei">黑体</option><option value="kai">楷体</option><option value="deng">等线</option></select></label>
+        <label>字效<select id="effect"><option>粗体</option><option>描边</option><option>斜体</option></select></label>
+      </div>
+      <div class="pair colors">
+        <div><label for="bg">主标题配色</label>
+          <div class="row"><label><input id="bg" type="color">背景</label><label><input id="ink" type="color">文字</label></div>
+        </div>
+        <div><label for="band">副标题配色</label>
+          <div class="row"><label><input id="band" type="color">背景</label><label><input id="small" type="color">文字</label></div>
+        </div>
+      </div>
+    </div>
+    <small hidden id="imageTip">图片将拉伸至顶部覆盖区域，透明处填黑。可在下方调节高度。</small>
+  </section>
+  <section>
+    <div class="row"><h2>顶部覆盖</h2><button class="text" id="reset"><i>&#xe72c;</i>自动匹配</button></div>
+    <div class="row size"><label for="px">横幅高度</label><div><input type="number" min="2" id="px"> px</div></div>
+    <input type="range" min="2" step="1" id="height" aria-label="横幅高度滑块">
+    <div class="row"><small id="heightInfo"></small><button class="text" id="sync">比例应用到全部</button></div>
+  </section>
+  <section id="batch">
+    <div class="row"><h2>批量设置</h2><button class="text" id="rename">自动重命名</button></div>
+    <output id="ruleSummary" hidden></output>
+    <label for="mode">横幅分配</label>
+    <select id="mode"><option value="all">每条视频 × 所选横幅</option><option value="cycle">按顺序轮换，每条导出一版</option></select>
+    <p id="equation"></p>
+    <small>MP4 · H.264 · 保留原尺寸和音轨</small>
+  </section>
+</aside>
+</main>
+<input type="file" id="videos" accept="video/*,.mkv,.avi,.flv,.ts" multiple hidden>
+<input type="file" id="images" accept="image/jpeg,image/png,image/webp" multiple hidden>
+<dialog id="ruleBox" aria-labelledby="ruleTitle">
+  <form id="ruleForm">
+    <div class="row"><h2 id="ruleTitle">自动重命名</h2><button type="button" id="ruleClose" class="quiet" aria-label="取消修改"><i>&#xe711;</i></button></div>
+    <label for="game">玩法名称</label>
+    <input id="game" maxlength="40" required placeholder="例如 僵尸新娘">
+    <label for="content">素材内容</label>
+    <input id="content" maxlength="40" required placeholder="例如 桥面战机">
+    <div class="pair">
+      <label>名字<input id="author" maxlength="40" required placeholder="填写名字"></label>
+      <label>日期 <small>留空取导出当天</small><input id="stamp" inputmode="numeric" maxlength="6"></label>
+    </div>
+    <div class="example">
+      <small>首条文件名 · 每批按成片顺序从 1 编号</small>
+      <output id="rulePreview"></output>
+    </div>
+    <p id="ruleError" role="alert" hidden></p>
+    <div class="row">
+      <button type="button" id="ruleOff" class="quiet">恢复默认命名</button>
+      <button class="primary" type="submit" id="ruleApply">应用规则</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="job">
+  <div class="row"><h2 id="jobTitle">正在导出</h2><button class="quiet" id="close" aria-label="关闭进度"><i>&#xe711;</i></button></div>
+  <p id="now"></p><progress id="progress" max="1" value="0"></progress>
+  <p id="result"></p><pre id="errors"></pre>
+  <div class="row"><button id="cancel">停止导出</button><div class="grow"></div><button class="primary" id="show">打开输出目录</button></div>
+</dialog>
+<dialog id="nameBox">
+  <form id="naming">
+    <h2 id="namingTitle"></h2>
+    <label for="nickname">横幅名称</label><input id="nickname" maxlength="48" required>
+    <div class="row"><button type="button" id="dismiss">取消</button><button class="primary">确认入库</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<div id="drop" hidden>松开鼠标，导入视频或横幅图片</div>
+</body></html>

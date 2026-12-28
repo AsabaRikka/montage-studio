@@ -3,7 +3,7 @@ from pathlib import Path
 from PyInstaller.utils.hooks import collect_all
 
 root=Path(SPECPATH)
-datas=[(str(root/'assets'),'assets')]
+datas=[(str(root/'assets'),'assets'),(str(root/'montage/banner/ui'),'montage/banner/ui')]
 binaries=[]
 hiddenimports=['scipy._external.array_api_compat.numpy.fft',
                'scipy._external.array_api_compat.numpy.linalg']

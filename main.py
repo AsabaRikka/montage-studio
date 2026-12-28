@@ -11,6 +11,12 @@ def main():
         os.environ.setdefault('MONTAGE_DATA_DIR', str(target.parent / (target.stem + '_diagnostic_data')))
     if len(sys.argv)>1:
         mode=sys.argv[1]
+        if mode=='--banner-test':
+            import os
+            folder = Path(sys.argv[2]).resolve()
+            os.environ['MONTAGE_DATA_DIR'] = str(folder/'diagnostic_data')
+            from montage.banner.diagnostic import verify
+            return verify(folder)
         if mode=='--quick-test':
             import os
             os.environ.setdefault('MONTAGE_DATA_DIR',str(Path(sys.argv[2]).resolve()/'diagnostic_data'))

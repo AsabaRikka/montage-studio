@@ -29,7 +29,8 @@ def publish():
         raise ValueError(version)
     exe = APP/'StudioCore/MontageStudio.exe'
     digest = hashlib.sha256(exe.read_bytes()).hexdigest()
-    for mode, report in [('quick', 'quick_verification.json'), ('history', '历史记录验证.json')]:
+    for mode, report in [('quick', 'quick_verification.json'), ('history', '历史记录验证.json'),
+                         ('banner', 'verified.json')]:
         path = ROOT/'test_results'/f"lan{version.replace('.0.', '')}_{mode}"/report
         data = json.loads(path.read_text(encoding='utf-8-sig'))
         if not data['passed'] or data['exe_sha256'] != digest:

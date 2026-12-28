@@ -122,7 +122,8 @@ border-radius:8px;text-decoration:none;padding:12px 24px}}small{{overflow-wrap:a
 <h1>混剪工坊 {version}</h1><p>Windows 64 位 · 本机批量制作视频</p>
 <a href="/{archive.name}">下载完整便携版 · {archive.stat().st_size/1048576:.0f} MB</a>
 <p>完整解压到可写目录，双击最外层 MontageStudio.exe。以后只下载新增或变更的程序文件。</p>
-<p>已安装 1.0.12 的同事请直接重新启动原来的外层程序，无需下载完整包。</p>
+<p>已安装 1.0.12 或更新版本的同事请直接重新启动原来的外层程序，无需下载完整包。</p>
+<p>批量换横幅可从左侧「横幅工坊」打开，也可以在「导出队列」处理本批成片，或在「本机历史」选片后换横幅。编辑时请保持混剪工坊运行。</p>
 <p>升级旧版请先退出软件，备份原文件夹，将原 data 文件夹完整复制到新版最外层，与启动程序放在一起。保留旧版以便回退。</p>
 <p>历史仅记录成功导出，允许再次组合。请勿把个人 data 文件夹发给同事。</p>
 <small>SHA-256　{digest}</small></html>""", encoding='utf-8')

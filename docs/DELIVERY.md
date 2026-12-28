@@ -1,4 +1,4 @@
-# 混剪工坊 1.0.13 交付记录
+# 混剪工坊 1.0.14 交付记录
 
 ## 局域网安装与更新
 
@@ -12,10 +12,10 @@
 
 开发机沿用 Python 3.14、现有 PyInstaller 依赖、cryptography、pywin32、.NET Framework 4.8 csc 和已验证 SSH 主机 win10-57。更新版本号后使用干净的 .tmp/dist 构建。发布签名由本机 Windows 用户保护，私有材料不入库、不上传。若丢失发布身份，旧客户端不能自动切换签名方，需重新分发启动器。
 
-1. 运行 `python -m PyInstaller --distpath .tmp/dist113 --workpath .tmp/build MontageStudio.spec`，保留旧版以便回退。
+1. 运行 `python -m PyInstaller --distpath .tmp/dist114 --workpath .tmp/build114clean MontageStudio.spec`，保留旧版以便回退。
 2. 运行 `python scripts/package_lan.py` 和 `python scripts/verify_lan.py`。检查干净包不含用户数据，ZIP 校验通过。
-3. 对 release/LAN-版本/MontageStudio/StudioCore/MontageStudio.exe 依次运行 `--quick-test test_results/lan113_quick` 与 `--history-test test_results/lan113_history`。构建和报告目录中的版本标识 113 对应 1.0.13，后续按版本替换中间的 .0.，每次使用新目录。
-4. 获得发布授权后运行 `python scripts/publish_lan.py`。脚本比对两份报告和核心 EXE，核验包签名与哈希，经 SSH 暂存。57 通过 activate_lan.py 校验归档并按 SHA-256 存储去重后的文件，准备就绪后才更新 delta.txt。latest.txt 固定指向 1.0.12.1 过渡包，供旧启动器接入，不能拿新版完整包覆盖。发布版本须递增。交付后从局域网下载验证，启动器仅更新内层程序。需要回退时将修复版使用更高版本号重新发布。
+3. 对 release/LAN-版本/MontageStudio/StudioCore/MontageStudio.exe 依次运行 `--quick-test test_results/lan114_quick` 与 `--history-test test_results/lan114_history`。另用已安装的 Chrome 和 Python Playwright 运行 `python -B tests/banner/desktop_smoke.py lan114_banner release/LAN-1.0.14/MontageStudio/StudioCore/MontageStudio.exe`，需通过横幅预览、双片导出与退出检查。构建和报告目录中的版本标识 114 对应 1.0.14，后续按版本替换中间的 .0.，每次使用新目录。
+4. 获得发布授权后运行 `python scripts/publish_lan.py`。脚本比对三份报告和核心 EXE，核验包签名与哈希，经 SSH 暂存。57 通过 activate_lan.py 校验归档并按 SHA-256 存储去重后的文件，准备就绪后才更新 delta.txt。latest.txt 固定指向 1.0.12.1 过渡包，供旧启动器接入，不能拿新版完整包覆盖。发布版本须递增。交付后从局域网下载验证，启动器仅更新内层程序。需要回退时将修复版使用更高版本号重新发布。
 5. 57 服务根目录为 D:\Web Server\MontageUpdates。计划任务 Harness-MontageUpdates 以 LOCAL SERVICE 开机运行，仅开放本地子网 TCP 8798，读取专用 Python 标准库副本。脚本 scripts/install57.ps1 仅用于服务器初装，发布新版本无需重装或重启。
 
 

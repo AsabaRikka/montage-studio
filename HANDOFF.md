@@ -1,5 +1,17 @@
 # 当前交接
 
+## 1.0.14 横幅工坊（2026-12-28）
+
+目标与结果：桌面版集成原横幅工具 7079e15 的编辑、模板、智能生成、图片入库、自动测高、批量分配和命名。侧栏直接导入，导出队列可使用本批完成项，本机历史支持选片。浏览器在本机回环地址打开，结束编辑可退出服务。结果在当前保存位置/横幅成片/批次，个人库 data/banners，未迁移原工具个人数据，不改配对历史。使用说明和发布流程见 docs/使用说明.md、docs/DELIVERY.md。
+
+master 验证基线 7e88840。变更含独立 montage/banner、tests/banner、历史视图拆分、打包资源、发布检查及文档。GUI 从 962 行降为 893 行，剩余旧职责仍需逐步拆分，新模块均在 300 行以内。原未跟踪 .harness/project.json、门户和 sessions_export 保留。未改原工具、未读取个人素材。自动审批拒绝批量递归清理，已移除过期 ZIP，部分旧中间构建目录保留在 .tmp。
+
+Python 编译、node --check、pytest 34 项通过。Chrome ui_smoke.py 两条轮换命名成功（非法日期 400 为预期）。早期诊断等待阻塞、退出后 ResizeObserver 回调、复用旧 PYZ 使预览超时，均已修正并全新目录构建。logs/build114clean.log 仍有既有可选 scipy/TBB 警告。最终打包 EXE 通过 tests/banner/desktop_smoke.py，检查三个入口、合成有声与无声两片完整解码、覆盖区域平均差 3.09、AAC 负载哈希一致、临时文件清理。另有 --quick-test 六项和 --history-test 五项通过。报告 test_results/lan114_banner/verified.json、lan114_quick/quick_verification.json、lan114_history/历史记录验证.json。未人工试听真实业务音频、未验证第二台物理电脑和飞书。
+
+已按用户确认发布 57。scripts/publish_lan.py 检查三份报告，ZIP 1207159345 字节，SHA256 A2B69C68822884FA8FC6964A90E598B8AC23802A755C60351F44F593319732EB。从独立 1.0.13 实际升级后窗口正常打开，旧版和三条合成历史保留，核对 2783 文件通过，复用 2772，新增或变更 11 个共 35761864 字节，见 test_results/lan114_upgrade/upgrade.json。无发布阻塞。旧跨机素材路径反馈仍待复测。未推送 Git。
+
+下一条安全验证命令为 curl.exe --noproxy "*" -fsSI http://192.168.110.57:8798/MontageStudio-1.0.14.zip ，预期 HTTP 200 和 1207159345 字节。
+
 ## 1.0.13 局域网增量更新（2026-12-21）
 
 57 已发布。已装 1.0.12 重开外层程序即可，经签名过渡包 1.0.12.1 接入 delta.txt，后续 latest.txt 固定供旧客户端使用。新装见 http://192.168.110.57:8798/ 。客户端按签名文件清单核对本机副本，缺失和变化文件从 objects 下载，全部校验后切换，保留上版及根目录 data。完整包 1207086603 字节，仅初装需要。部署维护见 docs/DELIVERY.md。
