@@ -14,7 +14,7 @@
 
 ## 局域网安装与更新
 
-V2.2.1 本地主包位于 `release/LAN-2.2.1/MontageStudio-2.2.1.zip`，约 309 MB，尚未发布到 57。
+V2.2.1 主包已发布到 [公司局域网下载页](http://192.168.110.57:8798/)，本地归档为 `release/LAN-2.2.1/MontageStudio-2.2.1.zip`，约 309 MB。离线扩展单独分发。
 
 自动识别语音或恢复需要音频分离的旧任务时，另解压 `release/Offline-2.2.1/OfflineTools-2.2.1.zip`，让 OfflineTools 和 StudioCore 文件夹并列，重开软件。无需联网下载模型。已有 SRT 字幕和普通剪辑只用主包。
 

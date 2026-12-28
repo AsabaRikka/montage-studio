@@ -1,5 +1,6 @@
 """Check the released ZIP and the optional feature prompt on a clean installation."""
 import hashlib
+from pathlib import Path
 import sys
 import zipfile
 from playwright.sync_api import expect
@@ -26,15 +27,16 @@ def exercise(page,data,folder,pid):
 if __name__=='__main__':
     rel=ROOT/'release'/('LAN-'+version)
     archive=rel/f'MontageStudio-{version}.zip'
-    exe=rel/'MontageStudio/StudioCore/MontageStudio.exe'
+    installation=Path(sys.argv[2]).resolve() if len(sys.argv)>2 else rel
+    exe=installation/'MontageStudio/StudioCore/MontageStudio.exe'
     with zipfile.ZipFile(archive) as z:
         names=set(z.namelist())
-        assert names=={p.relative_to(rel).as_posix() for p in (rel/'MontageStudio').rglob('*') if p.is_file()}
+        assert names=={p.relative_to(installation).as_posix() for p in (installation/'MontageStudio').rglob('*') if p.is_file()}
         # Dependency license notices remain in assets/licenses, including scipy.
         excluded=('/assets/models/','/_internal/PySide6/','/_internal/pyarrow/','/_internal/llvmlite/','/_internal/scipy/',
                   '/.signing/','/.env','.sqlite3','MontageStudio/data/')
         assert not any(item in n for n in names for item in excluded)
-        assert z.read(exe.relative_to(rel).as_posix())==exe.read_bytes()
+        assert z.read(exe.relative_to(installation).as_posix())==exe.read_bytes()
         for ui in ('montage/studio/ui','montage/banner/ui'):
             for p in (ROOT/ui).rglob('*'):
                 if p.is_file():
