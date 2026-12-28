@@ -1,5 +1,11 @@
 # 混剪工坊维护地图
 
+## V2.1 独立批量处理
+
+- 主窗口通过同源 iframe 加载 `montage/studio/ui/batch/`。batch.js 管队列和预览，editor.js 和 quick.js 负责两种模式，表单组件在 forms.js。
+- `montage/studio/host.py` 保留原有来源检查，批处理接口使用会话编号。`montage/batch/session.py` 负责原生选片、临时上传、批次、停止、进度和文件落盘。原片路径由选片端确定。组合编辑的参数先经 options.py 验证。render.py 编排 FFmpeg，timing.py 处理音频与字幕时序，picture.py 和 effects.py 处理画面，tools.py 提供独立任务。
+- 沿用 runtime、editing.process、subtitles.captions 与 server.media。没有增加第三方依赖、数据库字段或持久化任务格式。界面文件随既有 spec 递归收集。参见[操作说明](BATCH.md)。
+
 ## 1.0.17 封面与命名
 
 - `montage/cloud/covers.py` 使用现有飞书公开视图会话，仅请求当前视图授权的附件封面。每批最多 8 条，同时最多取 3 张，校验后缩放并重新编码。保留 160 条会话内缓存，刷新目录后重置。封面请求和视频下载相互独立，账号模式不转用匿名服务。

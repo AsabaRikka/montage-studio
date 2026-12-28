@@ -25,6 +25,8 @@ function go(view){
     $(button.dataset.view).hidden=!active;
   }
   if(view==='editor'&&!editor.hasAttribute('src'))editor.src='/editor';
+  if(view==='batch'&&!$('batch').hasAttribute('src'))$('batch').src='/mix/batch/index.html';
+  if(view!=='batch')$('batch').contentDocument?.querySelector('video')?.pause();
   if(view!=='editor'&&ready)send({pause:true});
   if(view==='records')historyList();
   $('running').hidden=view!=='mix'||!state.showProgress;
@@ -151,7 +153,8 @@ $('dismiss').onclick=dismiss;
 $('refresh').onclick=historyList;
 window.ondragover=window.ondrop=e=>e.preventDefault();
 window.addEventListener('beforeunload',e=>{
-  if(state.busy||editor.contentWindow?.document.querySelector('#exportLabel')?.textContent==='查看导出进度'){
+  if(state.busy||$('batch').contentDocument?.body?.classList.contains('busy')||
+    editor.contentWindow?.document.querySelector('#exportLabel')?.textContent==='查看导出进度'){
     e.preventDefault();
     e.returnValue=true;
   }

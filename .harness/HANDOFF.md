@@ -1,17 +1,16 @@
-## V2.0 窗口和任务栏图标（2026-12-28）
+## V2.1 本机批量处理（2026-12-28）
 
-目标是让 Windows 标题栏、任务栏与工作台使用同一绿色双箭头，标题和右上角显示 V2.0。master 验证基线 1f44775，开工时工作区和暂存区干净。本轮差异限于标识、版本、构建资源、测试和文档。
+目标是把本机 CR VideoMate 1.7.5.1 的视频操作放进现有 Web 工作台，保留一键混剪的原声和简单流程。master 验证基线 0db2f56，开工时无工作区或暂存区差异。本次差异为版本、主工作台入口、独立批量模块、测试和文档。
 
-### 已完成与验证
+### 已完成
 
-- 移除工作台和横幅页的空图标，复用本机受 Host 限制的图标地址。PNG 与七种尺寸的 ICO 均由 scripts/make_brand.py 生成。界面显示 V2.0，签名更新沿用三段版本号 2.0.0。没有更改数据库、素材或导出规则。
-- Python 编译、node --check、python -B scripts/check_structure.py 通过。144 个文件，最长 286 行，0 警告和错误。python -B -m pytest -q 通过 47 项，见 logs/regression20.log。
-- PyInstaller 重建并用 scripts/package_lan.py 签名打包。logs/build20.log 中仍有可选 ONNX、SciPy、pycparser 和 TBB 警告。已核对内外两个 EXE 的产品版本、图标及 ZIP 中的资源，见 logs/brand-artifacts20.log。
-- 通过 tests/studio/smoke.py、--quick-test、--history-test 和 tests/banner/desktop_smoke.py。test_results/lan20_* 四份报告对应最终程序。已查看合成成片抽帧并试听两段测试音。打包程序实机窗口和任务栏截图见 test_results/ui20_finalwindow/window.png 和 taskbar-logo.png。
-- scripts/verify_lan.py 验证签名错误、下载截断和断网处理。scripts/verify_local_upgrade.py 分别从 1.0.14 和 1.0.17 在本机回环升级，见 docs/DELIVERY.md。
+- 查阅本机九个标签、空队列右键菜单、选项和更多效果，对照作者公开说明。组合编辑和 16 个快捷工具见 [批量处理说明](../docs/BATCH.md)。本机选片、预览、按份导出与处理记录使用独立会话。保留历史、原包与签名更新协议。
+- Python 编译、node --check、python -B scripts/check_structure.py 通过。160 个文件，最长 286 行，0 警告和错误。python -B -m pytest -q 通过 74 项，见 logs/regression21all.log。最初的循环输入叠加片尾卡住问题已修复并复验。
+- tests/batch/smoke.py 通过源码 Edge 与打包 Chrome 检查，见 test_results/batch21_edge 与 test_results/lan21_batch。实际原生选片、右键、框选、预览、并行导出、错误提示、6 条视频完整解码通过。另测 43 种转场、离线识别、NVIDIA 编码，见 logs/matrix21.log 与 logs/voice21.log。已查看合成画面和试听语音、转场测试音。
+- PyInstaller 新目录构建，scripts/package_lan.py 本机签名。新包一键、成片记录、横幅和工作台通过，见 logs/audit21.log。scripts/verify_lan.py 通过签名异常、下载截断、离线回退。增量和包校验详见 ../docs/DELIVERY.md。
 
-### 待办和限制
+### 未完成与限制
 
-- 本机 Windows 与 Chrome 通过，未测 Edge、第二台实体机和多人同时升级。增量更新仅替换 StudioCore，原外层启动器文件及其快捷方式可能保留旧图标。下载完整包可获得新版启动器。
-- 无本地交付阻塞。57 只读核对为 1.0.14，未发布 V2.0 或推送 Git。保留旧包、旧构建归档和本机数据。沿用上一版飞书账号模式的缩略图限制。若旧 Qt 主题检查复发，记录断言和焦点。
-- 下一条安全命令为 `python -B scripts/check_structure.py`，预期 144 个文件、0 警告、0 错误。
+- 未确认有素材时才可用的原软件菜单、注册版及所有子设置。未复刻同名覆盖和按帧插封面。预设位置需按画面校正。语音转字幕有同音字错误，须人工校对。批量页记录仅当前会话有效。
+- 构建仍提示可选 ONNX、SciPy、pycparser、TBB 警告。未测 Intel、AMD 编码、真实长片、第二台电脑或多人并发升级。飞书账号缩略图和旧版启动器图标限制仍在。未操作真实业务数据，未发布 57，未推送 Git。
+- 下一条安全检查为 `python -B scripts/check_structure.py`，预期 160 个文件、0 警告、0 错误。

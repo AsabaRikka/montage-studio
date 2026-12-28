@@ -1,5 +1,7 @@
 # 混剪工坊维护要点
 
+- 批量处理使用独立会话和临时文件，入口见 montage/studio/ui/batch 与 montage/batch，不向一键混剪添加高级参数，不用 SQLite 历史排除组合。FFmpeg 循环素材输入须限长，否则叠加画中画、循环背景音与片尾时可能无法结束。保留 tests/batch/test_video.py 组合回归。
+
 - 以 montage/__init__.py 中的三段版本号驱动签名更新和 EXE 版本资源。显示版本带大写 V，省略为零的补丁号。工作台和横幅共用 /favicon.ico。标识源为 scripts/make_brand.py，重建时同步 docs/ASSETS_MANIFEST.json。局域网增量只替换 StudioCore，旧外层启动器文件和它的图标保持原样。
 
 - 公开飞书视图的附件记录未提供封面链接。用当前视图的许可单独取封面，失败仅显示占位。不要通过下载全部原视频生成封面。封面和视频缓存分别管理。账号模式不切换访问身份。

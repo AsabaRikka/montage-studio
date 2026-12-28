@@ -15,6 +15,7 @@
   <nav aria-label="工作区">
     <button data-view="mix" class="active"><i>&#xe8b2;</i>一键混剪</button>
     <button data-view="editor"><i>&#xe91b;</i>横幅工坊</button>
+    <button data-view="batch"><i>&#xe9e9;</i>批量处理</button>
     <button data-view="records"><i>&#xe81c;</i>成片记录</button>
   </nav>
   <div class="status"><span id="local">本机处理</span><small id="version"></small></div>
@@ -92,6 +93,7 @@
   <div id="pending"></div><div id="entries"></div>
 </section>
 <iframe id="editor" title="横幅工坊" hidden></iframe>
+<iframe id="batch" title="批量处理" hidden></iframe>
 <aside id="running" hidden>
   <div><strong id="message"></strong><progress max="100"></progress></div>
   <button id="pause">暂停</button><button id="open">打开文件夹</button>

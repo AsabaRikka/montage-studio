@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>批量处理</title><link rel="stylesheet" href="../studio.css"><link rel="stylesheet" href="batch.css">
+<script type="module" src="batch.js"></script></head>
+<body>
+<div class="desk">
+<article id="source">
+  <div class="heading"><b>01</b><h1>素材队列</h1><small id="total">0 条</small>
+    <button id="clear" class="quiet">清空</button><button id="folder"><i>&#xe8b7;</i>文件夹</button>
+    <button id="add" class="tinted"><i>&#xe710;</i>添加视频</button></div>
+  <input hidden type="file" id="files" multiple accept="video/*">
+  <div class="empty" id="empty">
+    <svg viewBox="0 0 140 104" aria-hidden="true">
+      <rect x="20" y="20" width="90" height="64" rx="9" transform="rotate(-10 65 52)" fill="#292e35" stroke="#505960"/>
+      <rect x="29" y="24" width="90" height="64" rx="9" fill="#22262b" stroke="#647079"/>
+      <path d="M30 35H118M30 77H118" stroke="#586269" stroke-width="4" stroke-dasharray="8 5"/>
+      <path d="M67 44V68L86 56Z" fill="#c1f36a"/>
+    </svg>
+    <h2 id="hint">拖入要处理的视频</h2><p>可一次添加多条，原文件保持不变</p>
+    <button id="browse">选择本机文件</button>
+  </div>
+  <div id="stage" hidden><div id="screen"><video controls playsinline></video><div id="box" hidden></div></div></div>
+  <div class="bar" id="player" hidden><strong id="playing"></strong><button id="original" class="quiet">看原片</button>
+    <button id="previewBtn" class="tinted">预览前 6 秒</button></div>
+  <div class="list" id="list"></div>
+  <div class="note" id="tip">单击看原片 · 双击看效果 · 右键管理素材</div>
+</article>
+<article id="settingsPanel">
+  <div class="heading"><b>02</b><h1>处理方式</h1>
+    <div id="switch"><button id="edit" class="active">组合编辑</button><button id="quick">快捷工具</button></div>
+    <button class="quiet" id="reset">重置</button>
+  </div>
+  <div id="scroll">
+    <div id="editPanel">
+      <div id="presets"><button data-preset="portrait">竖屏 9∶16</button><button data-preset="landscape">横屏 16∶9</button>
+        <button data-preset="square">方形 1∶1</button><button data-preset="small">压缩体积</button></div>
+      <div id="groups"></div>
+    </div>
+    <div id="quickPanel" hidden><div id="choices"></div><h2 id="toolName"></h2><p id="desc"></p><div id="toolForm"></div></div>
+  </div>
+</article>
+</div>
+<footer>
+  <div id="out"><small>保存位置</small><button class="quiet" id="path"></button></div>
+  <button id="open" class="quiet"><i>&#xe8b7;</i>打开目录</button>
+  <button id="log">处理记录</button>
+  <label id="qty">每组生成 <input type="number" id="copies" value="1" min="1" max="100"> 份</label>
+  <button class="primary" id="run" disabled>开始处理</button><button id="cancel" hidden>停止处理</button>
+</footer>
+<dialog id="report"><div class="bar"><h2>处理记录</h2><button id="close">关闭</button></div><div id="recordsList"></div></dialog>
+<div id="menu" hidden></div><div id="toast" hidden role="status"></div>
+</body></html>

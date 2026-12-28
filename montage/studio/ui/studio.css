@@ -116,6 +116,7 @@ video{display:block;width:100%;max-height:73dvh;background:black}
  aside{padding:12px;flex-wrap:wrap}aside div{min-width:155px}
 }
 @media(max-width:580px){
+ nav{gap:0}nav button{font-size:13px}header{padding:0 5px}
  footer .summary{width:100%;display:flex;align-items:center;justify-content:space-between}
  footer #start{flex:1}
  .brand{font-size:0;gap:0}nav i,.tools i,.heading button i:not(.square i){display:none}

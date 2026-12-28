@@ -1,5 +1,20 @@
 # 混剪工坊交付记录
 
+## V2.1 本机验收（2026-12-28）
+
+本地程序 `release/LAN-2.1.0/MontageStudio/MontageStudio.exe`。完整包 `release/LAN-2.1.0/MontageStudio-2.1.0.zip`，1,207,305,113 字节，SHA-256 为 `498EB7E3B755BD86BED8D1301296119BC1A33DAFD382EA251C2D7317B3A2430B`。未向 57 发布。
+
+| 基线 | 复用文件 | 下载文件 | 文件字节 | 清单字节 | 本机回环报告 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 1.0.14 | 2774 | 23 | 35959545 | 132781 | `test_results/upgrade-2.1.0-dm5ux6tc/upgrade.json` |
+| 2.0.0 | 2784 | 13 | 35886441 | 132781 | `test_results/upgrade-2.1.0-oxpbq5k1/upgrade.json` |
+
+两次均验证签名、全部核心文件哈希、上一版留存、两条重复记录保留和再次启动仅请求 delta.txt。错误签名、下载截断和离线回退见 logs/verify_lan21.log。未测真实并发升级。
+
+- logs/regression21all.log 记录 74 项回归。logs/build21.log、logs/package21.log 和 logs/audit21.log 记录构建、压缩校验和包内文件核对。可选 ONNX、SciPy、pycparser 和 TBB 警告仍在。
+- test_results/lan21_quick、lan21_history、lan21_banner、lan21_studio 的报告匹配内层 EXE。批量页打包 Chrome 截图和六条解码成片在 test_results/lan21_batch，源码 Edge 验证在 test_results/batch21_edge。
+- 本机 43 种转场均合成和解码通过。test_results/lan21_voice 下的打包版离线识别、NVIDIA 编码、声音混合及字幕烧录仅使用合成语音和图案。已查看抽帧、试听成片。测试中“混剪”被识别为“混减”，需校对。详见 [批量处理说明](BATCH.md)。
+
 ## V2.0 本机验收
 
 签名包 `release/LAN-2.0.0/MontageStudio-2.0.0.zip` 共 1,207,240,631 字节，SHA-256 为 `1FC0586FD686E31A8CBE75840E756C6FBA7D4C1DA6DAD936E11F4CB33684E614`。解压校验、签名、四份程序报告及本机回环升级通过。已在 Windows 上核对标题栏和任务栏，详见 `test_results/ui20_finalwindow/`。57 仍为 1.0.14，未发布 V2.0。

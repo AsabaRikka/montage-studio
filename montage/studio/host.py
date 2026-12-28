@@ -10,6 +10,7 @@ from urllib.parse import unquote, urlsplit
 from uuid import uuid4
 
 from montage import DISPLAY_VERSION, __version__
+from montage.batch.session import Batch
 from montage.banner.app import Handler as EditorHandler, Server, STATIC, TYPES
 from montage.banner.studio import Studio
 from montage.export.service import scan
@@ -22,12 +23,14 @@ from .picker import choose_paths
 UI = Path(__file__).parent/'ui'
 PAGES = {'/mix/'+p.name: p for p in UI.iterdir() if p.suffix in TYPES}
 PAGES['/'] = UI/'index.html'
+PAGES.update({'/mix/batch/'+p.name:p for p in (UI/'batch').iterdir() if p.suffix in TYPES})
 
 
 class Workspace:
     def __init__(self, root, temp, web=False):
         self.catalog = Catalog(root, web)
         self.jobs = Jobs(self.catalog)
+        self.batch = Batch(temp,self.catalog.output)
         self.editor = Studio(root, temp, self.catalog.output/'横幅成片')
         self.command = Lock()
         self.temp = temp
@@ -71,6 +74,9 @@ class Workspace:
 
     def action(self, route, data):
         jobs = self.jobs
+        if route.startswith('batch/'):
+            pick = None if self.web else lambda k,p: choose_paths(self.temp,k,p)
+            return self.batch.action(route[6:],data,pick)
         if route == 'covers':
             return self.catalog.covers.get(data['keys'])
         if route == 'state':
@@ -130,6 +136,15 @@ class Handler(EditorHandler):
             return self.reply(p.read_bytes(), TYPES[p.suffix]+'; charset=utf-8')
         if route == '/editor':
             return self.reply(STATIC['/'].read_bytes(), 'text/html; charset=utf-8')
+        if route.startswith('/batch-media/'):
+            path = self.server.app.batch.playable.get(route.split('/')[-1])
+            if not path or not path.is_file():
+                return self.reply({},status=404)
+            try:
+                return FileHandler.file(self,path,VIDEO_TYPES[path.suffix[1:].lower()])
+            except ConnectionError:
+                self.close_connection = True
+                return
         if route.startswith(('/play/', '/thumb/')):
             try:
                 image = route.startswith('/thumb/')
@@ -155,7 +170,9 @@ class Handler(EditorHandler):
             route = self.path[5:]
             size = int(self.headers.get('Content-Length', '-1'))
             app = self.server.app
-            if route in ('drop/a', 'drop/b'):
+            if route.startswith('batch/upload/'):
+                result = app.batch.upload(route.split('/')[-1],unquote(self.headers['X-Name']),self.rfile,size)
+            elif route in ('drop/a', 'drop/b'):
                 with app.command:
                     if app.jobs.state['active']:
                         raise ValueError('请等待当前操作完成')
@@ -187,5 +204,6 @@ def serve(root, port=0, web=False):
                 thread.join()
                 srv.server_close()
                 app.jobs.shutdown()
+                app.batch.shutdown()
                 while not srv.begin_close():
                     sleep(.25)
