@@ -1,21 +1,22 @@
-## 1.0.15 工程整理与本机验收（2026-12-28）
+## 1.0.16 一键混剪与内嵌横幅（2026-12-28）
 
-目标为按功能组织源码、消除主窗口反向依赖、规范工作目录并保持原有导出、历史和更新行为。master 验证基线 7865e8c。本次改动包括源码、测试、构建校验、忽略规则和维护文档。模块地图见 docs/ARCHITECTURE.md。
+目标为接入云端、选前贴、选主视频后直接混剪，减少日常操作并保留升级兼容性。master 验证基线 cb8f11c，开工时工作区和索引干净。本次差异包括工作台、独立文件选择器、横幅嵌入、构建、验收和文档。
 
 ### 已完成
 
-- 原 gui.py、web.py、core.py、editing.py 和 Web 素材界面按职责拆分。Qt 主窗口装配页面，播放器与控件独立。开发测试留在 tests，随包的自检位于 montage/diagnostics。窗口与页面仍共享状态。保持启动命令、数据库、外层更新程序和更新协议。外部 Python 脚本如引用原平铺模块需调整导入。
-- 34 个根目录日志归入 logs/legacy-v101-v111。13 份 build-copies.json 核对通过，移除旧临时和验收副本中 36,094 个与保留发行版相同的程序文件，共 23,248,867,742 字节。旧临时文件归入 .tmp/archive-112-114，旧验收目录原处保留报告、数据、不同文件和恢复清单。旧测试程序副本需按维护说明还原后才能重跑。自动审批拒绝批量递归删除临时目录，另行归档构建中间文件和本轮草稿于 .tmp/archive-115，约 2.10 GiB。两处临时及测试目录总量从约 22.31 降至 2.62 GiB。
-- 保护原有本机 .harness/project.json、PROJECT_* 和 sessions_export，保留原路径并从版本库排除。未处理个人素材、业务库、发布密钥文件或旧发行包。未推送，未向 57 发布。只读查询 57 的 delta.txt 确认为 1.0.14。
+- 外层 Windows 启动器不变。桌面通过本机 Chrome 或 Edge 应用窗口打开 montage/studio。横幅与成片记录可在同一窗口切换。旧 Qt 页面仅用于诊断。保留桌面与独立 Web 各自的数据目录，未改历史表和更新协议。
+- 默认组合全部选中素材，数量可改。新混剪直接拼接为 720 × 1280、30 帧，保留两段原声，无新增字幕、配乐或声音处理。旧任务恢复时沿用原配方。重复成功导出逐条记录，只有未完成任务仍占用组合。大文件优先使用 Windows 选择按钮，拖入文件会在本机保留副本。
+- 本地签名包见 release/LAN-1.0.16。只读核对 57 的 delta.txt 仍为 1.0.14。未发布、未推送、未操作真实素材和历史库。
 
 ### 验证证据
 
-- Python py_compile、node --check、python -B scripts/check_structure.py 均通过。123 个源码、界面和脚本文件，最长 286 行，未发现静态循环依赖。python -B -m pytest -q 由基线 34 项增至 37 项通过，见 logs/regression115.log。
-- python -B tests/web_smoke.py 通过空文件拒绝、导入、计划、同一组合两次导出和两条历史。python -B tests/banner/ui_smoke.py 两条成功，非法输入的 HTTP 400 符合预期。见 logs/web115.log 和 logs/banner-ui115.log。
-- PyInstaller 新目录构建、python -B scripts/package_lan.py 及签名校验通过。release/LAN-1.0.15/MontageStudio-1.0.15.zip 共 1,207,173,902 字节，SHA-256 A10A93B7F25506A22C939909E319A8D75FFE0F751124DBD66190C944DF686B99。包内核心 EXE 与一键、历史、横幅验收报告哈希相同。构建仍有可选 ONNX、SciPy、pycparser 与 TBB 警告，见 logs/build115.log。
-- 打包 EXE 的 quick、history、banner、layout、naming、player、subtitle、sound、self 自检通过，含离线字幕启动、暂停恢复和实际解码。界面首轮主题检查失败，保留 test_results/lan115_ui。相同 EXE 在两个新目录 lan115_ui_native、lan115_ui_repeat 重测均 9/9 通过，首次断言未记录细节，原因未确认。已查看升级后界面、历史页、横幅导出以及合成视频抽帧并试听测试音。未使用真实业务素材。
-- python -B scripts/verify_lan.py 通过签名错误、截断和离线回退。python -B scripts/verify_local_upgrade.py 1.0.14 在本机用仅替换服务地址的测试启动器和真实签名包完成升级。验证 2,783 个文件，复用 2,780，差异 3 个共 35,733,795 字节，清单另计 132,092 字节。保留上一版和两条合成历史，二次启动只请求 delta.txt。详见 test_results/upgrade-1.0.15-0e2n6oq8/upgrade.json。
+- Python 编译和 node --check 通过。python -B scripts/check_structure.py 检查 140 个文件，最长 286 行，0 警告，0 错误。python -B -m pytest -q 通过 42 项。tests/studio/cloud_smoke.py 用模拟飞书接口验证连接、筛选、按勾选下载及重复导出复用缓存。见 logs/regression116final.log 和 logs/cloud116final.log。
+- 首次打包的 Qt 选片子进程崩溃，改用独立 .NET 文件选择器并用全新目录重建。最终 EXE 通过 tests/studio/smoke.py，覆盖两种尺寸、无效文件、目录取消、原生选片、两次混剪和内嵌横幅导出。3 条成片完整解码，已查看截图、合成样片抽帧并试听两段测试音。独立窗口启动和退出见 logs/lan116_window_final.log。
+- 旧版兼容验收曾误用同一临时库，历史条数断言失败，原报告保留在 test_results/lan116_shared_test_data。相同 EXE 分别在新目录复测通过。test_results/lan116_quick、lan116_history、lan116_banner、lan116_studio 均通过，四份报告的 EXE 哈希一致。发布检查新增原生窗口与数据隔离要求。
+- 构建日志 logs/build116clean.log 仍有可选 ONNX、SciPy、pycparser 与 TBB 警告。签名验证首次早于清单生成，完成打包后重新运行 scripts/verify_lan.py，错误签名、下载截断及离线回退均通过。两个旧版增量升级通过，详细结果见 docs/DELIVERY.md。
 
 ### 待办和限制
 
-工程整理与本机验收无阻塞。未覆盖第二台实体机、飞书在线访问、旧跨机素材路径反馈与真实视频质量。发布 1.0.15 需另行授权。后续若主题检查再次失败，在诊断报告记录明确断言位置与窗口焦点。下一条安全命令为 `python -B scripts/check_structure.py`，本次预期 123 个文件，0 警告，0 错误。
+- 本机验收完成。未用真实飞书、公司素材、第二台实体机或多人同时下载测试。未实测 Edge。发布新版到 57 需要对应授权。上一轮旧 Qt 主题检查若再失败，补记断言及焦点。
+- 自动审批拒绝递归删除本次旧构建，首轮包和中间文件已隔离至 .tmp/archive-116/initial，约 4.96 GB，不能用于发布。保留原有本机档案和历史发行包。
+- 下一条安全命令为 `python -B scripts/check_structure.py`，预期 140 个文件、0 警告、0 错误。

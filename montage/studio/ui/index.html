@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>混剪工坊</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/mix/studio.css">
+<script type="module" src="/mix/app.js"></script>
+</head>
+<body>
+<header>
+  <strong class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M5 8h6l5 8-5 8H5l5-8zm10 0h6l5 8-5 8h-6l5-8z" fill="#16210e"/></svg>混剪工坊</strong>
+  <nav aria-label="工作区">
+    <button data-view="mix" class="active"><i>&#xe8b2;</i>一键混剪</button>
+    <button data-view="editor"><i>&#xe91b;</i>横幅工坊</button>
+    <button data-view="records"><i>&#xe81c;</i>成片记录</button>
+  </nav>
+  <div class="status"><span id="local">本机处理</span><small id="version"></small></div>
+</header>
+<main id="mix">
+  <section class="panels">
+    <article id="a">
+      <div class="heading"><b>01</b><h1>选前贴</h1><span class="chosen"></span>
+        <button id="connect" class="tinted"><i>&#xe753;</i><span>连接云端</span></button>
+        <button id="config" class="square" title="云端设置" aria-label="云端设置"><i>&#xe713;</i></button>
+      </div>
+      <div class="tools">
+        <label class="search"><i>&#xe721;</i><input type="search" placeholder="搜索前贴、制作人" aria-label="搜索前贴"></label>
+        <button class="select quiet">全选</button><button class="remove quiet">移出</button>
+        <button class="add"><i>&#xe710;</i>本机前贴</button>
+      </div>
+      <div class="list"></div>
+      <div class="empty">
+        <svg viewBox="0 0 144 106" aria-hidden="true">
+          <rect x="26" y="21" width="84" height="65" rx="11" transform="rotate(-12 68 53)" fill="#282e30" stroke="#454b4c"/>
+          <rect x="35" y="22" width="83" height="65" rx="11" fill="#23272c" stroke="#575f65"/>
+          <path d="M55 68a12 12 0 1 1 3-24 19 19 0 0 1 36 4 10 10 0 0 1 0 20Z" fill="#36452d" stroke="#c1f36a" stroke-width="2"/>
+          <path d="M70 47v14l12-7z" fill="#c1f36a"/>
+        </svg>
+        <h2>从云端选择前贴</h2>
+        <p>勾选后，混剪时自动下载</p>
+        <button id="first"><i>&#xe753;</i>连接云端</button>
+        <button id="localA" class="quiet">选择本机前贴</button>
+      </div>
+      <div class="note" id="cloudNote"></div>
+      <input type="file" multiple hidden accept="video/*">
+    </article>
+    <article id="b">
+      <div class="heading"><b>02</b><h1>选主视频</h1><span class="chosen"></span>
+        <button class="add tinted"><i>&#xe710;</i>添加视频</button>
+      </div>
+      <div class="tools">
+        <label class="search"><i>&#xe721;</i><input type="search" placeholder="搜索主视频" aria-label="搜索主视频"></label>
+        <button class="select quiet">全选</button><button class="remove quiet">移出</button>
+        <button id="folder"><i>&#xe8b7;</i>添加文件夹</button>
+      </div>
+      <div class="list"></div>
+      <div class="empty">
+        <svg viewBox="0 0 144 106" aria-hidden="true">
+          <rect x="28" y="21" width="84" height="65" rx="10" transform="rotate(11 70 53)" fill="#2b3037" stroke="#484e55"/>
+          <rect x="23" y="25" width="90" height="62" rx="10" fill="#22262b" stroke="#5c636a"/>
+          <path d="M27 36h82M27 76h82" stroke="#515860" stroke-width="4" stroke-dasharray="7 6"/>
+          <path d="M62 45v22l18-11z" fill="#bdc5cf"/>
+          <circle cx="108" cy="79" r="15" fill="#c1f36a"/><path d="M101 79h14m-7-7v14" stroke="#233316" stroke-width="2.5"/></svg>
+        <h2>拖入主视频</h2>
+        <p>支持同时添加多个视频文件</p>
+        <button id="browse"><i>&#xe710;</i>选择视频</button>
+        <button id="firstFolder" class="quiet">选择文件夹</button>
+      </div>
+      <div class="note">点击勾选，点击缩略图预览</div>
+      <input type="file" multiple hidden accept="video/*">
+      <input type="file" id="tree" multiple webkitdirectory hidden>
+    </article>
+  </section>
+  <footer>
+    <div class="save"><div class="small">保存位置</div>
+      <button class="quiet" id="destination"><i>&#xe8b7;</i><span></span><i>&#xe70d;</i></button>
+    </div>
+    <div class="summary"><div id="equation">已选 0 条前贴 × 0 条主视频</div>
+      <div class="count">生成 <input type="number" id="count" min="1" value="0" aria-label="生成条数"> 条<button id="all" class="quiet">全部</button></div>
+    </div>
+    <button id="start" class="primary" disabled><i>&#xe768;</i><span>开始混剪</span></button>
+  </footer>
+</main>
+<section id="records" hidden>
+  <div class="heading"><h1>成片记录</h1><span id="total"></span>
+    <button id="refresh">刷新</button><button id="send" class="primary" disabled>选片换横幅</button></div>
+  <div id="pending"></div><div id="entries"></div>
+</section>
+<iframe id="editor" title="横幅工坊" hidden></iframe>
+<aside id="running" hidden>
+  <div><strong id="message"></strong><progress max="100"></progress></div>
+  <button id="pause">暂停</button><button id="open">打开文件夹</button>
+  <button id="decorate" class="primary">换横幅</button><button id="dismiss">完成</button>
+</aside>
+<dialog id="settings">
+  <h2>云端前贴库</h2>
+  <label>飞书表格链接<input type="url" id="link" placeholder="留空使用已配置的链接"></label>
+  <label>访问方式<select id="mode"><option value="public">公开链接 · 免登录</option>
+    <option value="account">已登录的飞书账号</option></select></label>
+  <div class="actions"><button data-close>取消</button><button id="apply" class="primary">保存并连接</button></div>
+</dialog>
+<dialog id="preview"><div class="heading"><strong></strong><button data-close aria-label="关闭预览"><i>&#xe711;</i></button></div>
+  <video controls playsinline></video></dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>

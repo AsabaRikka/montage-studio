@@ -15,6 +15,7 @@ STATIC = {('/' if p.name=='index.html' else '/'+p.name):p
 
 class Handler(BaseHTTPRequestHandler):
     timeout = 60
+    ancestors = "'none'"
 
     def log_message(self, fmt, *args):
         if args and str(args[0]).startswith('code'):
@@ -28,7 +29,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Length',str(len(data)))
         self.send_header('Cache-Control','no-store')
         self.send_header('X-Content-Type-Options','nosniff')
-        self.send_header('Content-Security-Policy',"default-src 'self'; media-src 'self' blob:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'")
+        self.send_header('Content-Security-Policy',f"default-src 'self'; media-src 'self' blob:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors {self.ancestors}; base-uri 'none'; object-src 'none'")
         self.end_headers()
         try:
             self.wfile.write(data)

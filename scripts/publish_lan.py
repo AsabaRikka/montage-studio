@@ -1,6 +1,7 @@
 """Publish an already tested, signed Windows package via the configured 57 SSH host."""
 import hashlib
 import json
+from pathlib import Path
 import re
 import subprocess
 
@@ -24,17 +25,25 @@ def verify(key, manifest, name, number):
     return sha
 
 
-def publish():
+def check_reports():
     if not re.fullmatch(r'\d+\.\d+\.\d+', version):
         raise ValueError(version)
     exe = APP/'StudioCore/MontageStudio.exe'
     digest = hashlib.sha256(exe.read_bytes()).hexdigest()
     for mode, report in [('quick', 'quick_verification.json'), ('history', '历史记录验证.json'),
-                         ('banner', 'verified.json')]:
+                         ('banner', 'verified.json'), ('studio', 'verified.json')]:
         path = ROOT/'test_results'/f"lan{version.replace('.0.', '')}_{mode}"/report
         data = json.loads(path.read_text(encoding='utf-8-sig'))
         if not data['passed'] or data['exe_sha256'] != digest:
             raise RuntimeError(f'Unverified {mode} binary')
+        if mode == 'studio' and not (data.get('native_picker') and data.get('embedded')):
+            raise RuntimeError('Missing desktop picker or embedded editor verification')
+        if mode in ('quick', 'history') and Path(data['data_directory']) != path.parent/'diagnostic_data':
+            raise RuntimeError(f'Expected isolated {mode} verification')
+
+
+def publish():
+    check_reports()
     key = publisher(False).public_key()
     archive = f'MontageStudio-{version}.zip'
     index = f'files-{version}.gz'

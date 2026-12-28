@@ -146,3 +146,7 @@ dialog progress{width:100%;height:8px}
   #folder{font-size:0;gap:0;padding:0 6px}#export{min-width:0;font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+.embedded header strong,.embedded .local,.embedded #quit{display:none}
+.embedded header{height:49px;background:var(--base)}
+.embedded main{height:calc(100dvh - 49px);min-height:550px}
+@media(max-width:850px){.embedded main{height:auto}}

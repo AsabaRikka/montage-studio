@@ -1,5 +1,16 @@
 # 测试分级
 
+## 1.0.16 一键工作台
+
+- `python -B tests/studio/cloud_smoke.py` 使用模拟飞书接口和真实浏览器，验证连接、搜索、勾选、只下载选中的前贴、混剪和缓存复用。
+- Windows 桌面测试要求交互会话。smoke.py 会点击“选择视频”，仅操作本次测试进程创建的 MediaPicker 窗口，核对原始路径，然后从浏览器文件输入框添加另一条视频。保留测试窗口到操作结束。
+
+- `python -B -m pytest -q` 包含云端选片、下载失败、已占用组合、旧设置隔离、批量抽样和本机服务边界。
+- `python -B tests/studio/smoke.py studio_source_01` 启动隔离服务。第二个参数可指定打包后内层 EXE。输出目录必须是 test_results 内尚不存在的名称。使用合成素材和模拟云端缓存，检查两种尺寸、预览、选片、重复导出、内嵌横幅、解码、历史与原声配方，不能替代真实飞书测试。
+- `python -B main.py --screenshot test_results/studio_home.png` 使用与正式窗口相同的前端。单独启动正式窗口还应检查关闭时浏览器和 app.lock 的释放。
+- 1.0.15 及之前的 Qt 检查与旧 Web 用例只覆盖兼容层。发布需同时验证新工作台的 verified.json 与最终 EXE 哈希。
+- 启动 quick 和 history 前确保当前进程没有设置 MONTAGE_DATA_DIR，两份报告的 data_directory 必须各自位于对应验收目录下的 diagnostic_data。启动窗口测试时若指定过路径，另开干净的子进程运行验收。
+
 ## 1.0.15 起的结构与升级验证
 
 1. 在项目根目录运行 `python scripts/check_structure.py` 和 `python -B -m pytest -q`。检查新增目录、单文件行数、业务模块与 UI 的依赖方向和循环导入。规则见 [工程维护说明](ARCHITECTURE.md)。

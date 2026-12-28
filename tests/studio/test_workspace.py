@@ -1,0 +1,123 @@
+from contextlib import closing
+from http.client import HTTPConnection
+import json
+from pathlib import Path
+from threading import Event
+
+import pytest
+
+from montage.history.store import Store
+from montage.studio.catalog import Catalog
+from montage.studio.host import Workspace, serve
+from montage.studio.jobs import create_mix
+
+
+def local_item(root, role):
+    path = root/(role+'.mp4')
+    path.write_bytes(b'placeholder')
+    return dict(role=role, path=str(path), id=role, name=path.name)
+
+
+def test_selected_cloud_only_and_resume(tmp_path, monkeypatch):
+    state = Workspace(tmp_path, tmp_path)
+    catalog = state.catalog
+    calls = []
+    cloud = catalog.cloud
+    entries = [dict(key=k, name=k) for k in ['wanted', 'ignore']]
+
+    def refresh(stop, notify):
+        cloud.library.update(items=entries)
+        return cloud.library
+
+    def sync(request, stop, notify):
+        calls.append([x['key'] for x in request])
+        return dict(assets=[local_item(tmp_path, 'a')], errors=[], cancelled=False)
+
+    monkeypatch.setattr(cloud, 'refresh', refresh)
+    monkeypatch.setattr(cloud, 'sync', sync)
+    state.action('start', dict(action='refresh'))
+    state.jobs.thread.join(5)
+    assert state.jobs.state['phase'] == 'connected'
+    catalog.add('b', [local_item(tmp_path, 'b')])
+    data = dict(a=['wanted'], b=['b'])
+    with closing(Store(tmp_path)) as store:
+        bid = create_mix(store, catalog, data, Event(), lambda _: None)
+        assert calls == [['wanted']]
+        assert store.excluded(catalog.game) == {('a','b')}
+        with pytest.raises(ValueError, match='未完成'):
+            create_mix(store, catalog, data, Event(), lambda _: None)
+        assert state.jobs.history()['pending'][0]['bid'] == bid
+        state.action('abandon', {'bid':bid})
+        assert not store.excluded(catalog.game)
+        assert not state.jobs.history()['pending']
+
+
+def test_cloud_download_failure_does_not_export_subset(tmp_path, monkeypatch):
+    state = Workspace(tmp_path, tmp_path)
+    state.catalog.cloud.library.update(items=[dict(key='broken')])
+    monkeypatch.setattr(state.catalog.cloud, 'sync', lambda *args: dict(
+        assets=[local_item(tmp_path,'a')], errors=['offline'], cancelled=False))
+    state.jobs.start(dict(a=['broken'], b=['b']))
+    state.jobs.thread.join(5)
+    assert state.jobs.state['phase']=='failed'
+    assert 'offline' in state.jobs.state['message']
+    with closing(Store(tmp_path)) as store:
+        assert not store.batches()
+
+
+def test_existing_session_retained_new_tasks_use_simple_defaults(tmp_path):
+    original = dict(settings=dict(subtitles=True, b_music='old.wav', output=str(tmp_path)),
+                    assets=dict(a=[], b=[], music=[dict(id='music')]), overrides={'kept':1})
+    session = tmp_path/'session.json'
+    session.write_text(json.dumps(original), encoding='utf8')
+    cat = Catalog(tmp_path)
+    for role in 'ab':
+        cat.add(role,[local_item(tmp_path,role)])
+    saved = json.loads(session.read_text('utf8'))
+    assert saved['assets']['music']==original['assets']['music']
+    assert saved['settings']==original['settings'] and saved['overrides']==original['overrides']
+    with closing(Store(tmp_path)) as store:
+        bid = create_mix(store, cat, dict(a=['a'],b=['b']), Event(), lambda _: None)
+        recipe = store.batch(bid)['settings']
+        assert not recipe['subtitles'] and not recipe['b_music']
+        assert recipe['a_sound']==recipe['b_sound']=='original'
+        cat.remove('b',['b'])
+        assert Path(store.batch(bid)['assets']['b']['path']).exists()
+
+
+def test_large_selection_excludes_only_reservations(tmp_path, monkeypatch):
+    catalog=Catalog(tmp_path)
+    assets={role:{role+str(n):dict(name=str(n)) for n in range(1001)} for role in 'ab'}
+    monkeypatch.setattr(catalog, 'resolve', lambda role,*args:assets[role])
+    with closing(Store(tmp_path)) as store:
+        reserved=('a0','b0')
+        store.create(catalog.game,{'a0':{},'b0':{}},[reserved],{},[{}])
+        bid=create_mix(store,catalog,dict(a=[], b=[], count=20),Event(),lambda _:None)
+        pairs={(j['a'],j['b']) for j in store.jobs(bid)}
+        assert len(pairs)==20 and reserved not in pairs
+
+
+def test_loopback_boundaries_and_embedded_editor(tmp_path):
+    with serve(tmp_path) as url:
+        address = url.split('/')[2]
+        def call(path, method='GET', headers=None):
+            c=HTTPConnection(address, timeout=4)
+            try:
+                c.request(method, path, b'{}' if method=='POST' else None, headers or {})
+                response=c.getresponse()
+                return response.status, response.headers, response.read()
+            finally:
+                c.close()
+        status,_,data=call('/')
+        assert status==200 and '选主视频' in data.decode()
+        status,headers,_=call('/editor')
+        assert status==200 and "frame-ancestors 'self'" in headers['Content-Security-Policy']
+        assert call('/mix/catalog','POST')[0]==403
+        h={'Origin':url.rstrip('/'),'X-Studio':'local'}
+        assert call('/mix/catalog','POST',h)[0]==200
+        assert call('/mix/catalog','POST',dict(h,Origin='https://example.invalid'))[0]==403
+        assert call('/mix/catalog','POST',dict(h,Host='example.invalid'))[0]==403
+        assert call('/api/quit','POST',h)[0]==403
+        assert call('/play/unknown')[0]==404
+        assert call('/session.json')[0]==404
+        assert call('/mix/../session.json')[0]==404

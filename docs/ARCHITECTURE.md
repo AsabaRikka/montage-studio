@@ -1,5 +1,15 @@
 # 混剪工坊维护地图
 
+## 1.0.16 日常入口
+
+- `main.py` 调用 `montage/studio/desktop.py`。复用本机 Chrome 或 Edge 的应用窗口，单独配置临时资料目录，退出后释放 app.lock。截图模式调用同一前端。
+- `montage/studio/picker.py` 调用独立的 Windows 选择窗口。构建时使用系统 .NET Framework 编译 `src/MediaPicker.cs` 到包内。源码模式首次选片时编译到会话临时目录。每次只通过临时文件传递所选路径，取消时返回空列表。
+- `montage/studio/host.py` 在回环地址服务主界面、素材预览和内嵌横幅。仅同源页面可嵌入，写请求检查 Host、Origin 与自定义请求头。浏览器传递素材编号，服务端查找本次会话授予的路径。
+- `montage/studio/catalog.py` 读取旧 session、云端目录与本机素材。桌面选择直接引用文件，拖入和独立 Web 导入副本。保留旧设置和音乐列表，新的导出配方从固定默认值生成。
+- `montage/studio/jobs.py` 负责勾选、下载、后台导出、暂停和恢复。成功写入原历史库。云端同步失败会中止本批，不会用缺失素材生成部分组合。
+- `montage/studio/ui/` 中 app.js 负责页面切换、任务状态和成片记录，sources.js 负责素材选择，common.js 封装通用交互。横幅编辑器通过同源 iframe 加载，票据只在当前进程内有效。
+- `python -m montage.web` 复用同一前端和独立 Web 数据目录。旧 `montage/ui/`、`web/` 和旧服务保留用于既有诊断与回归。其入口与功能描述以下按 1.0.15 基线保存。
+
 从 1.0.15 开始按功能组织源码。启动桌面用 `python main.py`，启动本地 Web 用 `python -m montage.web`。桌面、Web 和便携包继续使用各自的数据目录。旧版内部 Python 导入路径已调整，外部维护脚本如直接导入旧模块，请按下表更新。
 
 ## 修改功能时从哪里开始

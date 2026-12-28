@@ -83,9 +83,20 @@ await initShelf();
 const status=await api('status');
 if(status.active)progress(status);
 
-const ticket=location.hash.slice(1);
-if(ticket){
+async function receive(ticket){
+  if(!ticket)return;
+  if(state.loading||running)return toast('请等当前导入或导出完成再添加成片',true);
   const batch=await api('incoming',{ticket});
   if(batch.length)await addVideos(batch.map(({name},index)=>({ticket,index,name})));
   else toast('历史选片已失效，请从混剪工坊重新选择。',true);
 }
+if(window.parent!==window){
+  document.body.classList.add('embedded');
+  window.addEventListener('message',event=>{
+    if(event.source!==parent||event.origin!==location.origin)return;
+    if(event.data?.pause)$('video').pause();
+    if(event.data?.ticket)receive(event.data.ticket);
+  });
+  parent.postMessage({editorReady:true},location.origin);
+}
+await receive(location.hash.slice(1));

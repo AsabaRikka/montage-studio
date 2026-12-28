@@ -1,13 +1,11 @@
 from __future__ import annotations
 import argparse
 from contextlib import contextmanager
-from functools import partial
-from http.server import ThreadingHTTPServer
+import time
 import os
 from pathlib import Path
 from montage.runtime import ROOT, binary
-from montage.server.workbench import Workbench
-from montage.server.http import HOST, Handler
+from montage.studio.host import serve
 
 
 @contextmanager
@@ -40,16 +38,13 @@ def main():
         desktop = Path(os.environ.get('MONTAGE_DATA_DIR', ROOT/'data')).resolve()
         if any(folder.is_relative_to(p) or p.is_relative_to(folder) for p in (desktop, ROOT/'data')):
             raise RuntimeError('Web 数据目录须与桌面版数据目录分开。')
-        with data_lock(folder):
-            app = Workbench(folder)
-            with ThreadingHTTPServer((HOST, args.port), partial(Handler, app)) as server:
-                print(f'混剪工坊 Web：http://{HOST}:{server.server_port}/', flush=True)
-                try:
-                    server.serve_forever()
-                except KeyboardInterrupt:
-                    pass
-                finally:
-                    app.shutdown()
+        with data_lock(folder), serve(folder, args.port, web=True) as url:
+            print(f'混剪工坊 Web：{url}', flush=True)
+            try:
+                while True:
+                    time.sleep(.5)
+            except KeyboardInterrupt:
+                pass
     except (RuntimeError, OSError, OverflowError) as exc:
         parser.exit(1, f'Web 工作台未能启动：{exc}\n')
 

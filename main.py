@@ -11,6 +11,9 @@ def main():
         os.environ.setdefault('MONTAGE_DATA_DIR', str(target.parent / (target.stem + '_diagnostic_data')))
     if len(sys.argv)>1:
         mode=sys.argv[1]
+        if mode=='--studio-test':
+            from montage.diagnostics.studio import verify
+            return verify(Path(sys.argv[2]).resolve())
         if mode=='--banner-test':
             import os
             folder = Path(sys.argv[2]).resolve()
@@ -88,8 +91,8 @@ def main():
             os.environ.setdefault('MONTAGE_DATA_DIR',str(Path(sys.argv[2]).resolve()/'diagnostic_data'))
             from montage.diagnostics.deliverytest import extras, stress
             return (extras if mode=='--delivery-test' else stress)(Path(sys.argv[2]))
-    from montage.ui.window import launch
-    return launch(sys.argv)
+    from montage.studio.desktop import launch
+    return launch(target if '--screenshot' in sys.argv else None)
 
 
 if __name__=='__main__':

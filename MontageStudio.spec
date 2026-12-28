@@ -3,7 +3,14 @@ from pathlib import Path
 from PyInstaller.utils.hooks import collect_all
 
 root=Path(SPECPATH)
+import sys
+sys.path.insert(0, str(root))
+from montage.studio.picker import compile_picker
+picker = root/'.tmp'/'picker'/'MediaPicker.exe'
+compile_picker(root, picker)
 datas=[(str(root/'assets'),'assets'),(str(root/'montage/banner/ui'),'montage/banner/ui')]
+datas.append((str(picker), '.'))
+datas.append((str(root/'montage/studio/ui'),'montage/studio/ui'))
 binaries=[]
 hiddenimports=['scipy._external.array_api_compat.numpy.fft',
                'scipy._external.array_api_compat.numpy.linalg']

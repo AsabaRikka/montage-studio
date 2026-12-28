@@ -1,5 +1,11 @@
 # 混剪工坊交付记录
 
+## 1.0.16 本机验收
+
+本地完整包 `release/LAN-1.0.16/MontageStudio-1.0.16.zip` 共 1,207,239,861 字节。SHA-256 为 `678AF620E5854990679B80E1B8969E2BFAF7C44B45A19FCA5645EE50AFF17A3F`。最终打包程序通过原生选片、浏览器应用窗口、重复导出、内嵌横幅及历史兼容验收。需安装 Chrome 或 Edge。本次未发布到 57。
+
+本机签名升级测试分别从 1.0.14 和 1.0.15 启动。两个版本均复用 2,778 个文件，下载 11 个文件合计 35,826,594 字节，另有 132,384 字节元数据。上一版与两条重复历史保留，再次启动只请求 delta.txt。报告在 `test_results/upgrade-1.0.16-sns3bcbo/upgrade.json` 和 `test_results/upgrade-1.0.16-wkskfcfz/upgrade.json`。不代表实体机并发测试。
+
 ## 1.0.15 本地验收
 
 本次只生成本地包，57 保留 1.0.14。重组源码后沿用启动器和数据结构。干净包位于 `release/LAN-1.0.15/`。在开发机用 `python scripts/verify_local_upgrade.py 1.0.14` 验证签名、完整清单、可复用文件、实际请求、保留上一版、二次启动、历史和升级后的程序窗口。验证脚本仅在临时目录编译替换服务地址的测试启动器，用本机回环地址提供文件，保留目录中的旧发行包不参与写入。
@@ -18,10 +24,11 @@
 
 开发机沿用 Python 3.14、现有 PyInstaller 依赖、cryptography、pywin32、.NET Framework 4.8 csc 和已验证 SSH 主机 win10-57。更新版本号后使用干净的 .tmp/dist 构建。发布签名由本机 Windows 用户保护，私有材料不入库、不上传。若丢失发布身份，旧客户端不能自动切换签名方，需重新分发启动器。
 
-1. 运行 `python -m PyInstaller --distpath .tmp/dist115 --workpath .tmp/build115 MontageStudio.spec`，保留旧版以便回退。后续按版本号改用全新目录。
+1. 运行 `python -m PyInstaller --distpath .tmp/dist116 --workpath .tmp/build116 MontageStudio.spec`，保留旧版以便回退。后续按版本号改用全新目录。
 2. 运行 `python scripts/package_lan.py` 和 `python scripts/verify_lan.py`。检查干净包不含用户数据，ZIP 校验通过。
-3. 对 release/LAN-版本/MontageStudio/StudioCore/MontageStudio.exe 依次运行 `--quick-test test_results/lan115_quick` 与 `--history-test test_results/lan115_history`。另用已安装的 Chrome 和 Python Playwright 运行 `python -B tests/banner/desktop_smoke.py lan115_banner release/LAN-1.0.15/MontageStudio/StudioCore/MontageStudio.exe`，需通过横幅预览、双片导出与退出检查。构建和报告目录中的版本标识 115 对应 1.0.15，后续按版本替换中间的 .0.，每次使用新目录。
-4. 获得发布授权后运行 `python scripts/publish_lan.py`。脚本比对三份报告和核心 EXE，核验包签名与哈希，经 SSH 暂存。57 通过 activate_lan.py 校验归档并按 SHA-256 存储去重后的文件，准备就绪后才更新 delta.txt。latest.txt 固定指向 1.0.12.1 过渡包，供旧启动器接入，不能拿新版完整包覆盖。发布版本须递增。交付后从局域网下载验证，启动器仅更新内层程序。需要回退时将修复版使用更高版本号重新发布。
+3. 对 release/LAN-版本/MontageStudio/StudioCore/MontageStudio.exe 依次运行 `--quick-test test_results/lan116_quick` 与 `--history-test test_results/lan116_history`。另用已安装的 Chrome 和 Python Playwright 运行 `python -B tests/banner/desktop_smoke.py lan116_banner release/LAN-1.0.16/MontageStudio/StudioCore/MontageStudio.exe`，需通过横幅预览、双片导出与退出检查。构建和报告目录中的版本标识 116 对应 1.0.16，后续按版本替换中间的 .0.，每次使用新目录。
+   另运行 `python -B tests/studio/smoke.py lan116_studio release/LAN-1.0.16/MontageStudio/StudioCore/MontageStudio.exe` 验收新版工作台。分别以当前线上版本 1.0.14 和本地前版 1.0.15 为参数运行 `python -B scripts/verify_local_upgrade.py 1.0.14`。quick 和 history 必须使用各自独立的 diagnostic_data 目录。
+4. 获得发布授权后运行 `python scripts/publish_lan.py`。脚本比对四份报告和核心 EXE，核验包签名与哈希，经 SSH 暂存。57 通过 activate_lan.py 校验归档并按 SHA-256 存储去重后的文件，准备就绪后才更新 delta.txt。latest.txt 固定指向 1.0.12.1 过渡包，供旧启动器接入，不能拿新版完整包覆盖。发布版本须递增。交付后从局域网下载验证，启动器仅更新内层程序。需要回退时将修复版使用更高版本号重新发布。
 5. 57 服务根目录为 D:\Web Server\MontageUpdates。计划任务 Harness-MontageUpdates 以 LOCAL SERVICE 开机运行，仅开放本地子网 TCP 8798，读取专用 Python 标准库副本。脚本 scripts/install57.ps1 仅用于服务器初装，发布新版本无需重装或重启。
 
 
