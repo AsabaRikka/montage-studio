@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import threading
 from urllib.parse import unquote, urlsplit
+from montage.runtime import asset
 
 from .stream import serve_video
 
@@ -11,6 +12,8 @@ BASE = Path(__file__).resolve().parent
 TYPES = {'.js':'text/javascript','.css':'text/css','.html':'text/html'}
 STATIC = {('/' if p.name=='index.html' else '/'+p.name):p
           for p in (BASE/'ui').iterdir() if p.is_file() and p.suffix in TYPES}
+BRAND = {'/favicon.ico': (asset('ui/MontageStudio.ico'), 'image/x-icon'),
+         '/logo.png': (asset('ui/logo.png'), 'image/png')}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -39,7 +42,11 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith('/clip/') and self.headers.get('Host')==self.server.address:
             return serve_video(self)
-        path = STATIC.get(urlsplit(self.path).path)
+        route = urlsplit(self.path).path
+        if route in BRAND and self.headers.get('Host') == self.server.address:
+            source, mime = BRAND[route]
+            return self.reply(source.read_bytes(), mime)
+        path = STATIC.get(route)
         if not path or self.headers.get('Host')!=self.server.address:
             return self.reply({},status=404)
         self.reply(path.read_bytes(),TYPES[path.suffix]+'; charset=utf-8')

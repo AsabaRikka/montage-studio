@@ -11,7 +11,7 @@ from montage.history.store import Store
 from montage.ui.pages.history import HistoryView
 from montage.banner.desktop import BannerPanel
 from montage.materials.thumbnails import ThumbnailLoader
-from montage import __version__
+from montage import DISPLAY_VERSION
 from montage.ui.theme import apply as apply_theme, tokens, icon as ui_icon
 from montage.ui.components.controls import button
 from montage.ui.worker import Worker
@@ -25,7 +25,7 @@ class MainWindow(MaterialsPage, SettingsPage, PlanPage, QueuePage, HistoryView, 
 
     def __init__(self):
         super().__init__()
-        self.setWindowTitle('混剪工坊 · Montage Studio '+__version__)
+        self.setWindowTitle('混剪工坊 · Montage Studio '+DISPLAY_VERSION)
         self.resize(1280,880)
         self.setMinimumSize(880,560)
         self.setWindowIcon(QIcon(str(asset('ui/MontageStudio.ico'))))

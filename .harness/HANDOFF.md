@@ -1,23 +1,17 @@
-## 1.0.17 自动重命名与公开前贴封面（2026-12-28）
+## V2.0 窗口和任务栏图标（2026-12-28）
 
-目标是在混剪和横幅导出旁直接设置文件名，并能在下载原片前查看飞书公开库封面。master 验证基线 2310f88，工作区和暂存区原本干净。本次改动包含命名、云端封面、版本号、验收和维护说明。
+目标是让 Windows 标题栏、任务栏与工作台使用同一绿色双箭头，标题和右上角显示 V2.0。master 验证基线 1f44775，开工时工作区和暂存区干净。本轮差异限于标识、版本、构建资源、测试和文档。
 
-### 已完成
+### 已完成与验证
 
-- 两页共用命名表单与校验规则，状态各自独立，关闭页面后清空。混剪用“混剪1、混剪2”编号，横幅沿用“横幅1、横幅2”。支持首条预览、日期校验、应用和恢复默认。沿用任务 output_name 固定已创建的文件名，默认配方和数据库未改。
-- 公开库封面通过当前视图附件权限单独取得。只对可见区附近请求小图，使用本机会话缓存。取图失败时保留手动预览，绝不自动补下视频。账号模式仍用本地视频的缩略图。复用本机已有的 cryptography 46.0.7，把现有构建依赖列入运行清单。无安装或升级。
-- 本轮按授权只读公开库目录和三张封面。目录有 31 条视频，抽查的 3 张均为 202 × 360，响应分别为 15,168、16,240、18,023 字节。未读取视频片段，未写回飞书。仅保留汇总结果，真实数据不进入交付包。后两张的模块调用见 logs/real117.log。
-
-### 验证证据
-
-- Python 编译、node --check、python -B scripts/check_structure.py 通过。144 个文件，最长 286 行，0 警告和错误。python -B -m pytest -q 通过 46 项，见 logs/regression117_final.log。
-- tests/studio/cloud_smoke.py 以模拟飞书和真实浏览器复测封面、缺图占位、过滤、按需下载和滚动。31 条合成列表中 1 条已有缓存，首屏取 3 张，直接跳到末尾未加载中段。见 logs/cloud117list.log。
-- tests/banner/ui_smoke.py 通过两条横幅编号和无效日期检查。tests/studio/smoke.py 覆盖桌面选片、两个入口、独立规则、恢复默认、重复历史及三条合成视频解码。另测两条混剪编号和 900、1280、1550 像素宽度。
-- PyInstaller 新工作目录重建和 scripts/package_lan.py 签名打包通过。构建日志 logs/build117.log 仍有旧的可选 ONNX、SciPy、pycparser 与 TBB 警告。签名异常、截断、断网检查见 logs/verify_lan117.log。检查了测试抽帧并试听两段原声测试音，实际成片保留横幅。
-- 最终 EXE 的一键、历史、横幅、工作台验收均通过，报告见 test_results 下的 lan117_quick、lan117_history、lan117_banner、lan117_studio。三档宽度和同批两条编号另见 test_results/batch117packaged。四份报告哈希与打包程序一致。升级和 ZIP 信息见 docs/DELIVERY.md。
+- 移除工作台和横幅页的空图标，复用本机受 Host 限制的图标地址。PNG 与七种尺寸的 ICO 均由 scripts/make_brand.py 生成。界面显示 V2.0，签名更新沿用三段版本号 2.0.0。没有更改数据库、素材或导出规则。
+- Python 编译、node --check、python -B scripts/check_structure.py 通过。144 个文件，最长 286 行，0 警告和错误。python -B -m pytest -q 通过 47 项，见 logs/regression20.log。
+- PyInstaller 重建并用 scripts/package_lan.py 签名打包。logs/build20.log 中仍有可选 ONNX、SciPy、pycparser 和 TBB 警告。已核对内外两个 EXE 的产品版本、图标及 ZIP 中的资源，见 logs/brand-artifacts20.log。
+- 通过 tests/studio/smoke.py、--quick-test、--history-test 和 tests/banner/desktop_smoke.py。test_results/lan20_* 四份报告对应最终程序。已查看合成成片抽帧并试听两段测试音。打包程序实机窗口和任务栏截图见 test_results/ui20_finalwindow/window.png 和 taskbar-logo.png。
+- scripts/verify_lan.py 验证签名错误、下载截断和断网处理。scripts/verify_local_upgrade.py 分别从 1.0.14 和 1.0.17 在本机回环升级，见 docs/DELIVERY.md。
 
 ### 待办和限制
 
-- 仅在开发机 Chrome 验证，未测 Edge、第二台实体机和多人同时更新。飞书仅读取当前公开库的目录和三张小图，未用真实视频做混剪。飞书预览接口变化或无权限时会显示占位，手动预览仍沿用原有权限。
-- 保留旧发行包、本机档案及业务数据。57 只读核对为 1.0.14，未推送 Git，未发布 1.0.17。发布须单独授权。保留 1.0.16 的旧构建归档和旧 Qt 主题检查复发时补记断言及焦点的事项。
+- 本机 Windows 与 Chrome 通过，未测 Edge、第二台实体机和多人同时升级。增量更新仅替换 StudioCore，原外层启动器文件及其快捷方式可能保留旧图标。下载完整包可获得新版启动器。
+- 无本地交付阻塞。57 只读核对为 1.0.14，未发布 V2.0 或推送 Git。保留旧包、旧构建归档和本机数据。沿用上一版飞书账号模式的缩略图限制。若旧 Qt 主题检查复发，记录断言和焦点。
 - 下一条安全命令为 `python -B scripts/check_structure.py`，预期 144 个文件、0 警告、0 错误。

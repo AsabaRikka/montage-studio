@@ -19,7 +19,6 @@ button.quiet,nav button{background:transparent;border-color:transparent;color:va
 button.quiet:hover:enabled,nav button:hover:enabled{color:white;background:#ffffff0d;border-color:transparent}
 header{height:68px;background:var(--panel);border-bottom:1px solid var(--line);padding:0 28px;justify-content:space-between}
 .brand{font-size:19px;letter-spacing:1px}
-.brand svg{width:32px;height:32px;color:var(--lime)}
 nav{height:100%;gap:22px}
 nav button{height:100%;border-radius:0;padding:0 12px;font-size:15px;font-weight:600;position:relative}
 nav button.active{color:var(--lime)}

@@ -16,7 +16,7 @@ from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from montage import __version__ as version
+from montage import DISPLAY_VERSION, __version__ as version
 
 OUT = ROOT/'release'/f'LAN-{version}'
 APP = OUT/'MontageStudio'
@@ -55,11 +55,18 @@ def publisher(init):
 
 def compile_launcher():
     APP.mkdir(parents=True, exist_ok=True)
+    metadata = ROOT/'.tmp'/'LauncherVersion.cs'
+    metadata.parent.mkdir(exist_ok=True)
+    metadata.write_text('using System.Reflection;\n'
+                        '[assembly: AssemblyProduct("混剪工坊")]\n'
+                        '[assembly: AssemblyTitle("混剪工坊")]\n'
+                        f'[assembly: AssemblyFileVersion("{version}.0")]\n'
+                        f'[assembly: AssemblyInformationalVersion("{DISPLAY_VERSION}")]\n', encoding='utf8')
     csc = Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
     subprocess.run([csc, '/nologo', '/target:winexe', '/codepage:65001', '/optimize+',
                     '/r:System.IO.Compression.FileSystem.dll', '/r:System.IO.Compression.dll',
                     '/win32icon:' + str(ROOT/'assets/ui/MontageStudio.ico'),
-                    '/out:' + str(APP/'MontageStudio.exe'), ROOT/'src/Launcher.cs', PIN], check=True)
+                    '/out:' + str(APP/'MontageStudio.exe'), ROOT/'src/Launcher.cs', PIN, metadata], check=True)
 
 
 def sign(key, number, path, target):
@@ -119,7 +126,7 @@ def package(key):
 <style>body{{font:17px/1.8 'Microsoft YaHei',sans-serif;background:#f5f7fa;color:#182134;
 max-width:650px;margin:10vh auto;padding:24px}}a{{display:inline-block;background:#1854ca;color:white;
 border-radius:8px;text-decoration:none;padding:12px 24px}}small{{overflow-wrap:anywhere;color:#56617a}}</style>
-<h1>混剪工坊 {version}</h1><p>Windows 64 位 · 本机批量制作视频</p>
+<h1>混剪工坊 {DISPLAY_VERSION}</h1><p>Windows 64 位 · 本机批量制作视频</p>
 <a href="/{archive.name}">下载完整便携版 · {archive.stat().st_size/1048576:.0f} MB</a>
 <p>完整解压到可写目录，双击最外层 MontageStudio.exe。以后只下载新增或变更的程序文件。</p>
 <p>已安装 1.0.12 或更新版本的同事请直接重新启动原来的外层程序，无需下载完整包。</p>

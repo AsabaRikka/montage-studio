@@ -96,8 +96,8 @@ export async function load(){
   const data=await api('catalog');
   state.items=data.items;
   state.web=data.web;
-  $('version').textContent='v'+data.version;
-  document.title='混剪工坊 '+data.version;
+  $('version').textContent=data.displayVersion;
+  document.title='混剪工坊 '+data.displayVersion;
   $('destination').querySelector('span').textContent=data.output;
   $('destination').title=data.output;
   $('destination').querySelector('i:last-child').hidden=data.web;

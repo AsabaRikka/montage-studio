@@ -1,10 +1,12 @@
 # -*- mode: python ; coding: utf-8 -*-
 from pathlib import Path
 from PyInstaller.utils.hooks import collect_all
+from PyInstaller.utils.win32 import versioninfo as vi
 
 root=Path(SPECPATH)
 import sys
 sys.path.insert(0, str(root))
+from montage import DISPLAY_VERSION, __version__
 from montage.studio.picker import compile_picker
 picker = root/'.tmp'/'picker'/'MediaPicker.exe'
 compile_picker(root, picker)
@@ -25,5 +27,12 @@ a=Analysis([str(root/'main.py')],pathex=[str(root)],binaries=binaries,datas=data
 a.binaries=[entry for entry in a.binaries if Path(entry[0]).name.lower()
             not in {'icuuc.dll','icudt78.dll'}]
 pyz=PYZ(a.pure)
-exe=EXE(pyz,a.scripts,[],exclude_binaries=True,name='MontageStudio',icon=str(root/'assets/ui/MontageStudio.ico'),debug=False,strip=False,upx=False,console=False)
+numbers = tuple(map(int, __version__.split('.'))) + (0,)
+info = vi.VSVersionInfo(
+    ffi=vi.FixedFileInfo(filevers=numbers, prodvers=numbers),
+    kids=[vi.StringFileInfo([vi.StringTable('080404B0', [
+        vi.StringStruct('ProductName', '混剪工坊'), vi.StringStruct('FileDescription', '混剪工坊'),
+        vi.StringStruct('FileVersion', __version__), vi.StringStruct('ProductVersion', DISPLAY_VERSION)
+    ])]), vi.VarFileInfo([vi.VarStruct('Translation', [2052, 1200])])])
+exe=EXE(pyz,a.scripts,[],exclude_binaries=True,name='MontageStudio',icon=str(root/'assets/ui/MontageStudio.ico'),version=info,debug=False,strip=False,upx=False,console=False)
 coll=COLLECT(exe,a.binaries,a.datas,strip=False,upx=False,name='MontageStudio')

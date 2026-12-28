@@ -9,7 +9,7 @@ from time import sleep
 from urllib.parse import unquote, urlsplit
 from uuid import uuid4
 
-from montage import __version__
+from montage import DISPLAY_VERSION, __version__
 from montage.banner.app import Handler as EditorHandler, Server, STATIC, TYPES
 from montage.banner.studio import Studio
 from montage.export.service import scan
@@ -82,7 +82,7 @@ class Workspace:
         if route == 'history':
             return jobs.history()
         if route == 'catalog':
-            return dict(self.catalog.view(), version=__version__, web=self.web)
+            return dict(self.catalog.view(), version=__version__, displayVersion=DISPLAY_VERSION, web=self.web)
         if route == 'banner':
             return self.ticket(data['keys'])
         if route == 'open':

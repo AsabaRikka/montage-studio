@@ -1,5 +1,16 @@
 # 混剪工坊交付记录
 
+## V2.0 本机验收
+
+签名包 `release/LAN-2.0.0/MontageStudio-2.0.0.zip` 共 1,207,240,631 字节，SHA-256 为 `1FC0586FD686E31A8CBE75840E756C6FBA7D4C1DA6DAD936E11F4CB33684E614`。解压校验、签名、四份程序报告及本机回环升级通过。已在 Windows 上核对标题栏和任务栏，详见 `test_results/ui20_finalwindow/`。57 仍为 1.0.14，未发布 V2.0。
+
+| 旧版 | 复用文件 | 下载文件 | 文件字节 | 清单字节 | 测试报告 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 1.0.14 | 2774 | 17 | 35882347 | 132493 | `test_results/upgrade-2.0.0-pfifci6k/upgrade.json` |
+| 1.0.17 | 2781 | 10 | 35854911 | 132493 | `test_results/upgrade-2.0.0-hrhk_65s/upgrade.json` |
+
+两次均保留上一版和两条重复历史，再次启动只请求 delta.txt。完整包内两个 EXE 的产品版本均为 V2.0，图标覆盖 16 至 256 像素。增量更新保留原外层启动器，旧快捷方式可能仍显示原图标。
+
 ## 1.0.17 本机验收
 
 本地签名包 `release/LAN-1.0.17/MontageStudio-1.0.17.zip` 共 1,207,250,205 字节，SHA-256 为 `4B2BD3A6F66469DA092942F759809B267468DAB7FE38486EA7A199CEB1A18401`。签名、完整性、四份程序验收报告及本机回环升级通过。57 仍为 1.0.14。
@@ -35,10 +46,10 @@
 
 开发机沿用 Python 3.14、现有 PyInstaller 依赖、cryptography、pywin32、.NET Framework 4.8 csc 和已验证 SSH 主机 win10-57。更新版本号后使用干净的 .tmp/dist 构建。发布签名由本机 Windows 用户保护，私有材料不入库、不上传。若丢失发布身份，旧客户端不能自动切换签名方，需重新分发启动器。
 
-1. 运行 `python -m PyInstaller --distpath .tmp/dist117 --workpath .tmp/build117 MontageStudio.spec`，保留旧版以便回退。后续按版本号改用全新目录。
+1. 运行 `python -m PyInstaller --distpath .tmp/dist20 --workpath .tmp/build20 MontageStudio.spec`，保留旧版以便回退。后续按版本号改用全新目录。
 2. 运行 `python scripts/package_lan.py` 和 `python scripts/verify_lan.py`。检查干净包不含用户数据，ZIP 校验通过。
-3. 对 release/LAN-版本/MontageStudio/StudioCore/MontageStudio.exe 依次运行 `--quick-test test_results/lan117_quick` 与 `--history-test test_results/lan117_history`。另用已安装的 Chrome 和 Python Playwright 运行 `python -B tests/banner/desktop_smoke.py lan117_banner release/LAN-1.0.17/MontageStudio/StudioCore/MontageStudio.exe`，需通过横幅预览、双片导出与退出检查。构建和报告目录中的版本标识 117 对应 1.0.17，后续按版本替换中间的 .0.，每次使用新目录。
-   另运行 `python -B tests/studio/smoke.py lan117_studio release/LAN-1.0.17/MontageStudio/StudioCore/MontageStudio.exe` 验收新版工作台。分别以当前线上版本 1.0.14 和本地前版 1.0.16 为参数运行 `python -B scripts/verify_local_upgrade.py 1.0.14`。quick 和 history 必须使用各自独立的 diagnostic_data 目录。
+3. 对 release/LAN-版本/MontageStudio/StudioCore/MontageStudio.exe 依次运行 `--quick-test test_results/lan20_quick` 与 `--history-test test_results/lan20_history`。另用已安装的 Chrome 和 Python Playwright 运行 `python -B tests/banner/desktop_smoke.py lan20_banner release/LAN-2.0.0/MontageStudio/StudioCore/MontageStudio.exe`，需通过横幅预览、双片导出与退出检查。构建和报告目录中的版本标识 20 对应 2.0.0，后续按版本替换中间的 .0.，每次使用新目录。
+   另运行 `python -B tests/studio/smoke.py lan20_studio release/LAN-2.0.0/MontageStudio/StudioCore/MontageStudio.exe` 验收新版工作台。分别以当前线上版本 1.0.14 和本地前版 1.0.17 为参数运行 `python -B scripts/verify_local_upgrade.py 1.0.14`。quick 和 history 必须使用各自独立的 diagnostic_data 目录。
 4. 获得发布授权后运行 `python scripts/publish_lan.py`。脚本比对四份报告和核心 EXE，核验包签名与哈希，经 SSH 暂存。57 通过 activate_lan.py 校验归档并按 SHA-256 存储去重后的文件，准备就绪后才更新 delta.txt。latest.txt 固定指向 1.0.12.1 过渡包，供旧启动器接入，不能拿新版完整包覆盖。发布版本须递增。交付后从局域网下载验证，启动器仅更新内层程序。需要回退时将修复版使用更高版本号重新发布。
 5. 57 服务根目录为 D:\Web Server\MontageUpdates。计划任务 Harness-MontageUpdates 以 LOCAL SERVICE 开机运行，仅开放本地子网 TCP 8798，读取专用 Python 标准库副本。脚本 scripts/install57.ps1 仅用于服务器初装，发布新版本无需重装或重启。
 

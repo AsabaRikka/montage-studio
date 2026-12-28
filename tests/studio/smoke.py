@@ -14,7 +14,7 @@ from native_picker import select_main
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from montage.runtime import binary
-from montage import __version__
+from montage import DISPLAY_VERSION
 
 
 def exercise(page, data, output, pid):
@@ -25,7 +25,10 @@ def exercise(page, data, output, pid):
     q=page.locator
     expect(q('#a .row')).to_have_count(1)
     expect(q('#start')).to_be_disabled()
-    expect(q('#version')).to_have_text('v'+__version__)
+    expect(q('#version')).to_have_text(DISPLAY_VERSION)
+    expect(page).to_have_title('混剪工坊 '+DISPLAY_VERSION)
+    expect(q('link[rel="icon"]')).to_have_attribute('href','/favicon.ico')
+    expect(q('.brand img')).to_have_js_property('naturalWidth',512)
     for w,h in [(900,660),(1280,800)]:
         page.set_viewport_size(dict(width=w,height=h))
         assert page.evaluate('document.body.scrollWidth <= innerWidth')

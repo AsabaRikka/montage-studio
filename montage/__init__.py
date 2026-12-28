@@ -1,1 +1,2 @@
-__version__ = "1.0.17"
+__version__ = "2.0.0"
+DISPLAY_VERSION = "V" + __version__.removesuffix(".0")

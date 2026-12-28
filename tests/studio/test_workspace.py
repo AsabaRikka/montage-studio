@@ -1,11 +1,15 @@
 from contextlib import closing
 from http.client import HTTPConnection
 import json
+from io import BytesIO
 from pathlib import Path
 from threading import Event
 
 import pytest
+from PIL import Image
 
+from montage import DISPLAY_VERSION, __version__
+from montage.runtime import asset
 from montage.history.store import Store
 from montage.studio.catalog import Catalog
 from montage.studio.host import Workspace, serve
@@ -138,3 +142,30 @@ def test_loopback_boundaries_and_embedded_editor(tmp_path):
         assert call('/play/unknown')[0]==404
         assert call('/session.json')[0]==404
         assert call('/mix/../session.json')[0]==404
+
+
+def test_windows_brand_and_display_version(tmp_path):
+    with serve(tmp_path) as url:
+        address = url.split('/')[2]
+        with closing(HTTPConnection(address, timeout=4)) as client:
+            for route in ('/', '/editor'):
+                client.request('GET', route)
+                html = client.getresponse().read()
+                assert b'rel="icon" type="image/x-icon" href="/favicon.ico"' in html
+            for route, name, mime in [('/favicon.ico','MontageStudio.ico','image/x-icon'),
+                                      ('/logo.png','logo.png','image/png')]:
+                client.request('GET', route)
+                response = client.getresponse()
+                data = response.read()
+                assert response.status == 200 and response.headers['Content-Type'] == mime
+                assert data == asset('ui/'+name).read_bytes()
+                with Image.open(BytesIO(data)) as image:
+                    if name.endswith('.ico'):
+                        assert {(16,16),(32,32),(48,48),(256,256)} <= image.ico.sizes()
+                    assert image.convert('RGB').getpixel((image.width//2, image.height//8)) == (193,243,106)
+            client.request('GET','/favicon.ico',headers={'Host':'example.invalid'})
+            assert client.getresponse().status == 403
+            client.request('POST','/mix/catalog',b'{}',{'Origin':url.rstrip('/'),'X-Studio':'local'})
+            view=json.loads(client.getresponse().read())
+            assert view['version'] == __version__
+            assert view['displayVersion'] == DISPLAY_VERSION == 'V'+__version__.removesuffix('.0')
